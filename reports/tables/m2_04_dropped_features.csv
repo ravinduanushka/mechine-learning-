@@ -1,3 +1,0 @@
-feature_set,stage,feature,detail
-Set B,collinear (|r|>0.90),mean_daily_mims,redundant with kept 'mims_p90'
-Set B,collinear (|r|>0.90),mims_median,redundant with kept 'sedentary_fraction'

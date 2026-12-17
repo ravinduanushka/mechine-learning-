@@ -1,0 +1,152 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs,tabularx,pdflscape,graphicx,amsmath,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.2cm}Machine-Learning-Based Prediction of Cardio-metabolic Risk Using Wearable Physical Activity Data\\[2pt]
+\large Discussion Report --- EC5203 Machine Learning, Group 14 (Team CYLIX)}
+\author{Faculty of Engineering, University of Ruhuna}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.8cm}
+
+\section{Problem and approach}
+Metabolic syndrome (MetS) is usually diagnosed with blood tests, waist and blood-pressure measurements.
+We ask whether one week of \emph{wrist-worn accelerometry}, combined with basic demographics, can identify
+adults with MetS \emph{without} any of those measurements. We use NHANES 2011--2014 (cycles G and H). The
+label is the harmonised definition~\cite{alberti} (at least 3 of: waist, triglycerides, HDL, blood
+pressure, fasting glucose, including treatment). Inputs are minute-level MIMS (\texttt{PAXMIN}) and
+demographics only. Only classical ML is used.
+
+The analytic cohort has \textbf{3,701 adults} (fasting subsample, not pregnant, all five label components
+known, at least 3 valid days of at least 600 wake-wear minutes on days 2--8), and MetS prevalence is 44.7\,\%. Wear is
+detected per minute from the CDC wake/sleep/non-wear prediction and quality flags. It agrees with the CDC day
+summary \texttt{PAXWWMD} for every participant. Features are computed \emph{per valid day} and averaged.
+They form three nested sets: \textbf{Set 0} (16 demographic inputs), \textbf{Set A} (+ total MIMS, wear
+time; 19), \textbf{Set B} (+ intensity distribution, sedentary behaviour, rhythm, training-fold intensity
+tertiles, and PCA + $k$-means activity phenotypes; 44). Eight classifiers (LR, LDA, $k$-NN, SVM, DT, RF,
+GB, Gaussian NB) are tuned by 5-fold CV on an 80\,\% training split. Every data-dependent step
+(imputation, scaling, tertiles, PCA, $k$-means, feature selection, SMOTE) is fitted \emph{inside} the folds.
+The decision threshold maximises F1 on out-of-fold training predictions, and the 20\,\% test set
+($n=741$) is scored once.
+
+\section{Results}
+\begin{table}[h]
+\centering\small
+\caption{Test-set performance, Set B (95\,\% bootstrap CI, $B=1000$; threshold metrics at the F1-optimal $\tau$).}
+\begin{tabular}{lcccccc}
+\toprule
+Model & ROC-AUC [95\,\% CI] & PR-AUC & Brier & Recall & Precision & F1\\
+\midrule
+Logistic Regression & \textbf{0.814} [0.783, 0.842] & 0.752 & 0.178 & 0.858 & 0.621 & 0.721\\
+Random Forest & 0.811 [0.782, 0.841] & 0.769 & 0.180 & 0.801 & 0.645 & 0.714\\
+LDA & 0.811 [0.780, 0.840] & 0.756 & 0.177 & 0.855 & 0.622 & 0.720\\
+SVM & 0.809 [0.779, 0.839] & 0.747 & 0.178 & 0.828 & 0.631 & 0.716\\
+Gradient Boosting & 0.809 [0.779, 0.840] & 0.768 & 0.180 & 0.891 & 0.600 & 0.717\\
+$k$-NN & 0.784 [0.750, 0.816] & 0.724 & 0.192 & 0.870 & 0.576 & 0.693\\
+Decision Tree & 0.760 [0.728, 0.793] & 0.670 & 0.198 & 0.834 & 0.613 & 0.707\\
+Gaussian NB & 0.753 [0.717, 0.789] & 0.695 & 0.263 & 0.855 & 0.591 & 0.699\\
+Majority class & 0.500 & 0.447 & 0.247 & -- & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+\vspace{-0.3cm}
+
+\section{Discussion}
+\textbf{Wearable data add measurable value.} With logistic regression, test ROC-AUC rises from 0.777
+(Set 0) to 0.802 (Set A; $\Delta=+0.025$, 95\,\% CI 0.010--0.039, DeLong $p<0.001$) and 0.814 (Set B;
+$\Delta=+0.036$, $p<0.001$ vs Set 0). The Set 0$\rightarrow$A gain is significant for 7 of 8 models.
+The further A$\rightarrow$B gain is small (+0.012 for LR, $p=0.03$) and not significant for the other models.
+Most of the benefit therefore comes from accelerometer volume, with the engineered features adding a
+modest increment.
+
+\textbf{Model choice.} LR, LDA, SVM, RF and GB are statistically indistinguishable (DeLong $p\ge0.06$ vs LR);
+$k$-NN, DT and NB are significantly worse. With about 3,000 training participants and a largely monotone
+relation between activity, age and risk, ensembles gain nothing. The interpretable, well-calibrated linear
+model (Brier 0.178) is preferred. Test AUCs are about 0.05 above the CV AUCs ($\approx$0.765) for all models,
+so we treat the test split as favourable. That is why the cross-validated and cross-cycle results are also reported.
+
+\textbf{Behaviours that matter.} After age, the most important inputs are \emph{peak intensity} (peak 1- and
+30-min MIMS), time in the training-defined \emph{low-intensity} tertile, and \emph{sedentary patterns}
+(bout length, breaks per hour). Ablation (E6) agrees: removing the sedentary group costs the most CV AUC,
+while timing and rhythm features and the $k$-means phenotypes add nothing. Wrist accelerometry therefore
+predicts MetS through \emph{how intense and how sedentary} a day is, not through \emph{when} activity happens.
+
+\textbf{Robustness.} Feature selection (E2) can cut 44 inputs to 15 with no loss (RFE-LR, +0.004). Age and
+peak 1-min MIMS are selected by every method in every fold. Class weights or SMOTE (E3) leave AUC unchanged
+but raise recall at $\tau=0.5$ by 0.06--0.15. Survey-weighted training (E4) does not help, and weighted
+evaluation is about 0.025 lower, a caution for population-level use. Training on one NHANES cycle and testing on
+the other (E5) gives AUC 0.76--0.79 for the linear models, evidence of transfer across independent survey waves.
+
+\textbf{Comparison with existing work} (Table~\ref{tab:lit_comparison}). Higher reported AUCs
+(0.85--0.91~\cite{kim2022,li2024,lam2021}) rely on predictors that are part of the MetS definition or
+strongly proxy it (waist, BMI, TyG index from triglycerides and glucose, HbA1c). Our model uses none of them.
+Studies that use activity or circadian markers alone report lower values (accuracy 69.5\,\%~\cite{kim2025};
+activity-only AUC 0.78--0.80~\cite{lam2021}), which is comparable with our 0.81. Our contributions are:
+(i) a fully leakage-safe pipeline in which even unsupervised features and resampling are fitted within folds;
+(ii) wear processing validated against CDC day summaries; (iii) a statistically tested \emph{increment}
+of wearables over demographics; and (iv) cross-cycle and survey-weighted validation, rarely reported
+in this literature.
+
+\textbf{Limitations.} The data are cross-sectional, so the associations are not causal and reverse
+causation is possible. The cohort is restricted to the fasting subsample. No validated MIMS sedentary
+cut-point exists (we use 10\,MIMS/min, mitigated by data-driven tertiles). Step counts are unavailable,
+so the planned step-algorithm comparison was replaced by a feature-group ablation. A recall of 0.86 with
+precision 0.62 suits \emph{pre-screening}, which would be followed by clinical confirmation, not diagnosis.
+
+\section{Future directions: MLOps cycle and continuous learning}
+\textbf{Deployment choice.} Within the statistical tie (LR, LDA, SVM, RF, GB; DeLong $p \ge 0.06$) we would
+deploy \emph{logistic regression on Set B}: it has the best calibration (Brier 0.178), interpretable odds ratios
+and a tiny footprint. LR on Set A (daily totals only) and on Set 0 (no wearable) remain registered fallbacks.
+The output is a risk tier, not a yes/no answer. On the test set, the lowest fifth of predicted risk had an observed MetS rate of 8\,\%
+and the highest fifth 83\,\%. The threshold is chosen from the cost of a missed case against the cost of a blood test:
+per 1{,}000 people screened, threshold 0.30 catches 93\,\% of cases with 317 false alarms, and 0.50 catches 76\,\% with 150.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.72\linewidth]{figures/f11_mlops_cycle.png}
+\vspace{-6pt}\caption{Proposed MLOps cycle: new data and confirmatory blood tests feed back into the model.}
+\label{fig:mlops}\vspace{-8pt}
+\end{figure}
+
+\textbf{The cycle} (Fig.~\ref{fig:mlops}). Each new week of wrist data is validated: schema, MIMS range,
+$\ge$3 valid wear days. It is then transformed by the \emph{same} versioned pipeline used in training, which
+avoids training--serving skew, and scored. High-risk users are referred for a blood test, and those
+results return as new MetS labels. Monitoring tracks feature drift (population stability index),
+the share of users flagged, rolling AUC and calibration, and recall per sex, age and ethnic group. Retraining is
+triggered by drift (PSI $>0.2$), an AUC drop of more than 0.03, or every $N$ new labels. A challenger is promoted
+only if it passes a CI quality gate (AUC $\ge 0.78$, Brier $\le 0.19$, no subgroup recall drop) and a
+shadow period. Earlier versions stay in the model registry for rollback. Tooling: MLflow, DVC, FastAPI/Docker, GitHub Actions.
+
+\textbf{How new data makes the models better.}
+(i) \emph{Recalibration first.} Refitting only the intercept and slope on local labels corrects the
+prevalence shift between NHANES (45\,\% MetS) and a new population, for example Sri Lankan adults. This is cheap and safe.
+(ii) \emph{Local threshold re-optimisation} from the observed costs and recall.
+(iii) \emph{Periodic refit} on pooled and time-weighted data. Our cross-cycle experiment (E5: trained on
+2011--12, AUC 0.77--0.79 on 2013--14) shows that drift is real but modest, so scheduled refits are sufficient.
+(iv) \emph{More capacity as data grow.} With tens of thousands of labels, gradient boosting may overtake
+LR; the champion--challenger gate decides this from the data, not from preference.
+(v) \emph{Smarter labelling.} Blood tests are prioritised for uncertain cases (risk 0.4--0.6), which is active learning.
+A small random sample of \emph{unflagged} users is also tested, so that the feedback loop does not bias the labels.
+(vi) \emph{Richer signals and outcomes.} Sleep and heart rate from consumer devices, and longitudinal
+follow-up, would move the task from detecting current MetS to predicting \emph{future} MetS.
+Prerequisites are re-deriving MIMS from raw consumer-device acceleration, informed consent, and compliance
+with data-protection law (e.g.\ Sri Lanka PDPA 2022).
+
+\input{tables/literature_comparison.tex}
+
+\begin{thebibliography}{9}\small
+\bibitem{alberti} K.G.M.M. Alberti et al., ``Harmonizing the metabolic syndrome,'' \emph{Circulation}, 120(16):1640--1645, 2009.
+\bibitem{smirnova} E. Smirnova et al., ``The predictive performance of objective measures of physical activity derived from accelerometry data for 5-year all-cause mortality in older adults: NHANES 2003--2006,'' \emph{J. Gerontol. A}, 2020.
+\bibitem{lam2021} B. Lam et al., ``Using wearable activity trackers to predict type 2 diabetes: machine learning-based cross-sectional study of the UK Biobank accelerometer cohort,'' \emph{JMIR Diabetes}, 6(1):e23364, 2021.
+\bibitem{ballinger} B. Ballinger et al., ``DeepHeart: semi-supervised sequence learning for cardiovascular risk prediction,'' \emph{Proc. AAAI}, 2018.
+\bibitem{kim2022} J. Kim et al., ``Prediction of metabolic and pre-metabolic syndromes using machine learning models with anthropometric, lifestyle, and biochemical factors from a middle-aged population in Korea,'' \emph{BMC Public Health}, 22:664, 2022.
+\bibitem{li2024} Z. Li, W. Wu, H. Kang, ``Machine learning-driven metabolic syndrome prediction: an international cohort validation study,'' \emph{Healthcare}, 12(24):2527, 2024.
+\bibitem{kim2025} J.K. Kim, S. Mun, S. Lee, ``Detection and analysis of circadian biomarkers for metabolic syndrome using wearable data: cross-sectional study,'' \emph{JMIR Med. Inform.}, 13:e69328, 2025.
+\bibitem{cao2026} L. Cao et al., ``Predicting metabolic syndrome in adolescents from device-measured 24-h movement behaviors: a machine learning approach,'' \emph{Front. Public Health}, 2026.
+\end{thebibliography}
+\end{document}

@@ -1,48 +1,58 @@
-import pandas as pd
+"""Harmonised metabolic-syndrome label (Alberti et al. 2009, proposal Table 2).
+
+target = 1 if at least 3 of the 5 components are abnormal, else 0.
+
+A component is NaN when its measurement is missing and no medication answer
+makes it abnormal anyway; such participants are removed by the cohort builder
+(proposal 4.2: "participants with missing parts of their labels are removed").
+"""
+
 import numpy as np
+import pandas as pd
+
+COMPONENTS = ["c_waist", "c_trig", "c_hdl", "c_bp", "c_glu"]
+
+
+def _component(abnormal_value: pd.Series, measured: pd.Series, on_medication: pd.Series) -> pd.Series:
+    """1 if medication or abnormal measurement, 0 if measured and normal, NaN if unknown."""
+    out = pd.Series(np.nan, index=abnormal_value.index)
+    out[measured] = abnormal_value[measured].astype(float)
+    out[on_medication.fillna(False).astype(bool)] = 1.0
+    return out
 
 
 def compute_metabolic_syndrome_target(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Assign binary cardio-metabolic risk label using harmonized clinical criteria.
-    Target = 1 if >= 3 of 5 components are abnormal, else 0.
-    """
     data = df.copy()
+    male = data["RIAGENDR"] == 1
+    female = data["RIAGENDR"] == 2
+    no_med = pd.Series(False, index=data.index)
 
-    # 1. Waist Circumference
-    male_waist = (data["RIAGENDR"] == 1) & (data["BMXWAIST"] > 102.0)
-    female_waist = (data["RIAGENDR"] == 2) & (data["BMXWAIST"] >= 88.0)
-    c_waist = (male_waist | female_waist).astype(int)
+    # Medication answers: 1 = yes. Unanswered (skip pattern: never told) = not on medication.
+    med_lipid = data.get("BPQ100D", pd.Series(np.nan, index=data.index)) == 1
+    med_bp = data.get("BPQ050A", pd.Series(np.nan, index=data.index)) == 1
+    med_glu = (data.get("DIQ050", pd.Series(np.nan, index=data.index)) == 1) | \
+              (data.get("DIQ070", pd.Series(np.nan, index=data.index)) == 1)
 
-    # 2. Elevated Triglycerides (>= 150 mg/dL or medication)
-    med_lipid = data["BPQ100D"] == 1
-    c_trig = ((data["LBXTR"] >= 150.0) | med_lipid).astype(int)
+    # 1. Waist circumference >= 102 cm (men) / >= 88 cm (women)
+    waist = data["BMXWAIST"]
+    data["c_waist"] = _component((male & (waist >= 102)) | (female & (waist >= 88)),
+                                 waist.notna(), no_med)
+    # 2. Triglycerides >= 150 mg/dL or lipid drug treatment
+    data["c_trig"] = _component(data["LBXTR"] >= 150, data["LBXTR"].notna(), med_lipid)
+    # 3. HDL < 40 (men) / < 50 (women) mg/dL or lipid drug treatment
+    hdl = data["LBDHDD"]
+    data["c_hdl"] = _component((male & (hdl < 40)) | (female & (hdl < 50)), hdl.notna(), med_lipid)
+    # 4. Blood pressure: mean of available readings, SBP >= 130 or DBP >= 85, or antihypertensives
+    sbp = data[[c for c in ["BPXSY1", "BPXSY2", "BPXSY3", "BPXSY4"] if c in data]].mean(axis=1)
+    dbp_raw = data[[c for c in ["BPXDI1", "BPXDI2", "BPXDI3", "BPXDI4"] if c in data]]
+    dbp = dbp_raw.where(dbp_raw > 0).mean(axis=1)          # NHANES records unreadable DBP as 0
+    data["sbp_mean"], data["dbp_mean"] = sbp, dbp
+    data["c_bp"] = _component((sbp >= 130) | (dbp >= 85), sbp.notna() & dbp.notna(), med_bp)
+    # 5. Fasting glucose >= 100 mg/dL or glucose-lowering drugs (insulin or pills)
+    data["c_glu"] = _component(data["LBXGLU"] >= 100, data["LBXGLU"].notna(), med_glu)
 
-    # 3. Reduced HDL Cholesterol (< 40 mg/dL male, < 50 mg/dL female or medication)
-    male_hdl = (data["RIAGENDR"] == 1) & (data["LBDHDD"] < 40.0)
-    female_hdl = (data["RIAGENDR"] == 2) & (data["LBDHDD"] < 50.0)
-    c_hdl = ((male_hdl | female_hdl) | med_lipid).astype(int)
-
-    # 4. Elevated Blood Pressure (Systolic >= 130 or Diastolic >= 85 or meds)
-    bp_sys = data[["BPXSY1", "BPXSY2", "BPXSY3", "BPXSY4"]].mean(axis=1)
-    bp_dia = data[["BPXDI1", "BPXDI2", "BPXDI3", "BPXDI4"]].mean(axis=1)
-    med_bp = data["BPQ050A"] == 1
-    c_bp = ((bp_sys >= 130.0) | (bp_dia >= 85.0) | med_bp).astype(int)
-
-    # 5. Elevated Fasting Glucose (>= 100 mg/dL or diabetes medication)
-    med_glucose = (data["DIQ050"] == 1) | (data["DIQ070"] == 1)
-    c_glu = ((data["LBXGLU"] >= 100.0) | med_glucose).astype(int)
-
-    # Calculate criteria sum and final binary target
-    criteria_sum = c_waist + c_trig + c_hdl + c_bp + c_glu
-    data["metabolic_syndrome_target"] = (criteria_sum >= 3).astype(int)
-
-    # Retain individual criterion columns for validation
-    data["c_waist"] = c_waist
-    data["c_trig"] = c_trig
-    data["c_hdl"] = c_hdl
-    data["c_bp"] = c_bp
-    data["c_glu"] = c_glu
-    data["criteria_sum"] = criteria_sum
-
+    data["criteria_sum"] = data[COMPONENTS].sum(axis=1, min_count=len(COMPONENTS))
+    data["label_complete"] = data[COMPONENTS].notna().all(axis=1)
+    data["metabolic_syndrome_target"] = np.where(
+        data["label_complete"], (data["criteria_sum"] >= 3).astype(float), np.nan)
     return data
