@@ -26,13 +26,14 @@ def get_valid_wear_participants_from_paxday(
         fpath = download_nhanes_file(cycle, fname, output_dir=nhanes_dir)
         df, _ = pyreadstat.read_xport(fpath, encoding="latin1")
 
-        # Keep required day-level wear columns
-        cols = [c for c in ["SEQN", "PAXDAYD", "PAXAISMD", "PAXVMIND"] if c in df.columns]
-        sub = df[cols].copy()
-
-        # Use valid awake wear minutes (PAXAISMD) or total valid wear minutes (PAXVMIND)
-        wear_col = "PAXAISMD" if "PAXAISMD" in sub.columns else "PAXVMIND"
-        sub = sub[sub[wear_col] >= min_wake_minutes]
+        # PAXWWMD = valid wake-wear minutes of the day (CDC "Day sum: valid wake wear
+        # minutes"). The earlier version used PAXAISMD, which counts 80 Hz samples
+        # in idle-sleep mode and is NOT a wear-time measure. Days 1 and 9 are partial
+        # recording days, so only days 2-8 are eligible (proposal eq. 2).
+        sub = df[["SEQN", "PAXDAYD", "PAXWWMD"]].copy()
+        sub["PAXDAYD"] = sub["PAXDAYD"].astype(int)
+        wear_col = "PAXWWMD"
+        sub = sub[sub["PAXDAYD"].between(2, 8) & (sub[wear_col] >= min_wake_minutes)]
 
         # Count compliant days per SEQN
         counts = (

@@ -1,0 +1,25 @@
+feature_set,model,cv_roc_auc_mean,cv_roc_auc_std,best_params,threshold_f1,tuning_seconds
+Set 0,Logistic Regression,0.7422793878492214,0.013077047769349886,"{'C': 1, 'l1_ratio': 1.0}",0.3778095566968723,67.1
+Set 0,Linear Discriminant Analysis,0.7420727871573451,0.013012295825749988,{'shrinkage': 0.1},0.3145965801699861,2.5
+Set 0,k-Nearest Neighbours,0.7243351458881149,0.013934297305213806,"{'n_neighbors': 51, 'p': 2, 'weights': 'uniform'}",0.35294117647058826,8.5
+Set 0,Support Vector Machine,0.744214608104545,0.016348596448533488,"{'C': 10, 'gamma': 0.01, 'kernel': 'rbf'}",0.3335557520704326,21.6
+Set 0,Decision Tree,0.7296729927010684,0.018256431234782326,"{'criterion': 'entropy', 'max_depth': 3, 'min_samples_leaf': 10}",0.37138810198300193,6.1
+Set 0,Random Forest,0.7353570634327247,0.016830955815465554,"{'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 10}",0.3959783901252744,46.6
+Set 0,Gradient Boosting,0.7375879624289992,0.014044611605547942,"{'learning_rate': 0.05, 'max_depth': 2, 'n_estimators': 100, 'subsample': 0.7}",0.3368215191811988,18.0
+Set 0,Gaussian Naive Bayes,0.6980823402459558,0.006294185089834376,{'var_smoothing': 1e-05},0.32550945759902505,0.9
+Set A,Logistic Regression,0.7596736723321488,0.014117877669482222,"{'C': 1, 'l1_ratio': 1.0}",0.38790848602190303,5.9
+Set A,Linear Discriminant Analysis,0.75928617970618,0.015483455017627441,{'shrinkage': None},0.30185033938053063,1.2
+Set A,k-Nearest Neighbours,0.7389900977603671,0.01761414509758683,"{'n_neighbors': 51, 'p': 1, 'weights': 'uniform'}",0.35294117647058826,3.9
+Set A,Support Vector Machine,0.7602660004642873,0.016937887595176077,"{'C': 10, 'gamma': 0.01, 'kernel': 'rbf'}",0.33137289178307383,50.9
+Set A,Decision Tree,0.7343186148885896,0.017722067760897103,"{'criterion': 'gini', 'max_depth': 3, 'min_samples_leaf': 10}",0.3348578218697326,20.4
+Set A,Random Forest,0.7528929433479938,0.01643185103376111,"{'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 10}",0.4168954737726545,82.3
+Set A,Gradient Boosting,0.7527866232435222,0.016118683035525917,"{'learning_rate': 0.05, 'max_depth': 2, 'n_estimators': 100, 'subsample': 0.7}",0.3464303799942966,21.5
+Set A,Gaussian Naive Bayes,0.7146372979361925,0.020427829146624908,{'var_smoothing': 1e-05},0.274569068109751,1.0
+Set B,Logistic Regression,0.7652850044669581,0.01463109165947444,"{'C': 0.1, 'l1_ratio': 0.5}",0.3947504712095127,22.7
+Set B,Linear Discriminant Analysis,0.7658641503388888,0.013683195196092587,{'shrinkage': 'auto'},0.33839264323938484,2.5
+Set B,k-Nearest Neighbours,0.7301043520569437,0.01331640854778461,"{'n_neighbors': 51, 'p': 2, 'weights': 'distance'}",0.3676546121153278,31.7
+Set B,Support Vector Machine,0.7647029628764626,0.014073520300940088,"{'C': 10, 'gamma': 0.001, 'kernel': 'rbf'}",0.3645618665485002,27.3
+Set B,Decision Tree,0.7333556994688395,0.014009170287489846,"{'criterion': 'entropy', 'max_depth': 4, 'min_samples_leaf': 20}",0.3528224886105306,11.9
+Set B,Random Forest,0.7515320099162249,0.013592124630275901,"{'max_depth': 16, 'max_features': 0.3, 'min_samples_leaf': 10}",0.45075109355504434,169.6
+Set B,Gradient Boosting,0.7534043947818662,0.012795445828320633,"{'learning_rate': 0.05, 'max_depth': 2, 'n_estimators': 100, 'subsample': 0.7}",0.31439500609387916,143.7
+Set B,Gaussian Naive Bayes,0.7027740554059533,0.017229802471630508,{'var_smoothing': 1e-05},0.051326869417441356,4.0

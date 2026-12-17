@@ -1,0 +1,43 @@
+% Comparison of the proposed method with existing approaches.
+% Needs \usepackage{booktabs,tabularx,pdflscape} in the preamble.
+% Reference numbers [R1]-[R7] map to the bibliography entries listed at the bottom.
+\begin{landscape}
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Comparison of the proposed method with existing approaches.}
+\label{tab:lit_comparison}
+\begin{tabularx}{\linewidth}{@{}p{0.6cm}p{2.6cm}p{2.0cm}p{3.0cm}p{2.0cm}p{3.0cm}X@{}}
+\toprule
+\textbf{Ref.} & \textbf{Dataset} & \textbf{Samples} & \textbf{Techniques / Methods} & \textbf{Metrics} & \textbf{Results} & \textbf{Other relevant details} \\
+\midrule
+{[R1]} & NHANES 2003--06, hip accelerometer (age $\geq$50) & 2,978 (297 deaths) & Logistic regression, forward selection of PA features & AUC (10-fold CV) & AUC 0.798 $\rightarrow$ 0.838 after adding PA features & Outcome is 5-yr mortality, not cardio-metabolic risk; old hip-worn activity counts \\
+{[R2]} & UK Biobank, wrist accelerometer & 3,103 T2D cases + matched controls & RF, LR, XGBoost; activity + socio-demographic features & AUC, F1, precision, recall & AUC 0.86 (activity + demographics); 0.78--0.80 activity only; 0.75--0.78 vs.\ impaired controls & Uses waist circumference / body fat as inputs; outcome is diagnosed T2D only \\
+{[R3]} & Cardiogram app, Apple Watch HR + steps & 14,011 users, 57,675 person-weeks & Semi-supervised CNN + BiLSTM; baselines LR, SVM, DT, RF, MLP & AUC (c-statistic) & Diabetes 0.845, hypertension 0.809, high cholesterol 0.744; steps only 0.56--0.70 & Deep learning (not allowed here); self-reported labels; single random split \\
+{[R4]} & KDCC (Korea), adults 30--55 & 1,991 (674 positive) & 9 models (DT, NB, KNN, XGBoost, RF, LR, SVM, MLP, 1D-CNN) + SMOTE & AUC, F1, accuracy, sens., spec. & XGBoost AUC 0.851, F1 0.851 (after SMOTE) & Uses BMI, waist-to-hip ratio, HbA1c, HOMA-IR, insulin --- overlap with label components; single hold-out split \\
+{[R5]} & CHARLS + external KNHANES, UK Biobank, NHANES & 6,155 dev.; NHANES ext.\ 2,549 & LASSO + 9 models (LR, DT, EN, KNN, LGBM, RF, XGB, SVM, MLP) & AUROC, PR-AUC, Brier, DCA & NHANES AUC 0.906, PR-AUC 0.826; UKB AUC 0.856 & Predictors include TyG index (from triglycerides and glucose, which define MetS) and BMI \\
+{[R6]} & KDCC Fitbit sub-cohort & 272 (88 MetS) & XGBoost, EBM, TabNet + SHAP on circadian HR/step markers & Accuracy & 69.5\% circadian markers only; 90.4\% after adding BMI, weight, height & Small cohort; accuracy only (no AUC); consumer device \\
+{[R7]} & Tianjin school cohort, adolescents 12--15 & 822 (66 MetS) & 13 classifiers, LASSO, SMOTETomek, ExtraTrees best & AUC, F1, accuracy, kappa & CV AUC 0.749; test AUC 0.864, F1 0.606 & Waist circumference (a MetS component) retained as predictor; only 13 test cases \\
+\midrule
+\textbf{Ours} & \textbf{NHANES 2011--14, wrist ActiGraph, minute-level MIMS (PAXMIN), fasting subsample} & \textbf{3,701 adults (1,653 MetS); test $n$=741} & \textbf{Leakage-safe pipeline; per-valid-day features; 3 nested feature sets; 8 classifiers (LR, LDA, kNN, SVM, DT, RF, GB, GNB) + baseline; filter/wrapper/L1 selection, SMOTE, intensity tertiles and PCA + k-means all fitted inside CV} & \textbf{ROC-AUC, PR-AUC, F1, recall, precision, Brier, 1000$\times$ bootstrap CI, DeLong} & \textbf{LR: AUC 0.814 [0.783, 0.842], PR-AUC 0.752, F1 0.721, recall 0.858, Brier 0.178; cross-cycle AUC 0.76--0.79} & \textbf{No waist, BMI, BP or lab values as inputs; wear validated against CDC PAXWWMD (100\% agreement); wearables add +0.036 AUC over demographics ($p<$0.001); transfers across survey cycles} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{landscape}
+
+% Bibliography entries
+% [R1] E. Smirnova et al., "The predictive performance of objective measures of physical activity derived from
+%      accelerometry data for 5-year all-cause mortality in older adults: NHANES 2003-2006," J. Gerontol. A, 2020.
+% [R2] B. Lam et al., "Using wearable activity trackers to predict type 2 diabetes: machine learning-based
+%      cross-sectional study of the UK Biobank accelerometer cohort," JMIR Diabetes, 6(1):e23364, 2021.
+% [R3] B. Ballinger et al., "DeepHeart: semi-supervised sequence learning for cardiovascular risk prediction,"
+%      Proc. AAAI, 2018 (arXiv:1802.02511).
+% [R4] J. Kim et al., "Prediction of metabolic and pre-metabolic syndromes using machine learning models with
+%      anthropometric, lifestyle, and biochemical factors from a middle-aged population in Korea,"
+%      BMC Public Health, 22:664, 2022.
+% [R5] Z. Li, W. Wu, H. Kang, "Machine learning-driven metabolic syndrome prediction: an international cohort
+%      validation study," Healthcare, 12(24):2527, 2024.
+% [R6] J.K. Kim, S. Mun, S. Lee, "Detection and analysis of circadian biomarkers for metabolic syndrome using
+%      wearable data: cross-sectional study," JMIR Med. Inform., 13:e69328, 2025.
+% [R7] L. Cao et al., "Predicting metabolic syndrome in adolescents from device-measured 24-h movement behaviors:
+%      a machine learning approach," Front. Public Health, 14:1928562, 2026.

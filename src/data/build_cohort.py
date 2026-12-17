@@ -44,6 +44,10 @@ def process_single_nhanes_cycle(cycle_label: str, nhanes_dir: str) -> pd.DataFra
 
     # Compute Metabolic Syndrome binary target
     labeled_cohort = compute_metabolic_syndrome_target(cohort)
+    # The label is undefined when a component was not measured (see labels.py):
+    # keep only participants with all five components known.
+    labeled_cohort = labeled_cohort[labeled_cohort["label_complete"]].copy()
+    labeled_cohort["metabolic_syndrome_target"] = labeled_cohort["metabolic_syndrome_target"].astype(int)
     labeled_cohort["survey_cycle"] = cycle_label
 
     return labeled_cohort

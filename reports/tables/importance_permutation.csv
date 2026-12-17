@@ -1,0 +1,32 @@
+model,feature,importance_mean,importance_std
+Linear Discriminant Analysis,age,0.16501252671136984,0.01929229724429186
+Linear Discriminant Analysis,intensity tertiles (min low/mod/high),0.0555449119445877,0.00730940850206781
+Linear Discriminant Analysis,mean_sedentary_bout_min,0.05428671431729419,0.007761312736858164
+Linear Discriminant Analysis,sedentary_breaks_per_hour,0.018828015621545922,0.005054204819623567
+Linear Discriminant Analysis,peak_1min_mims,0.018809225554491195,0.005869220087252573
+Linear Discriminant Analysis,education,0.009539090708127612,0.0036250964218556194
+Linear Discriminant Analysis,24-h profile (PCA + k-means),0.007178174047601488,0.0027500712910514427
+Linear Discriminant Analysis,total_mims,0.006287303809593986,0.0026270122585250848
+Linear Discriminant Analysis,sedentary_fraction,0.004089602829563016,0.0018284939749217048
+Linear Discriminant Analysis,mean_wake_mims,0.002521184879522498,0.0017513265164699544
+Linear Discriminant Analysis,mims_p90,0.002143909807678124,0.0017286011651601084
+Linear Discriminant Analysis,female,0.0016402623240733883,0.0013545690180311628
+Linear Discriminant Analysis,sleep_wear_min,0.0006996536732738756,0.0009701987002284703
+Linear Discriminant Analysis,interdaily_stability,0.0005003315894186067,0.000538047471321164
+Linear Discriminant Analysis,intensity_gradient,0.000325326062928305,0.0005378071138021349
+Linear Discriminant Analysis,sedentary_bouts_30min,0.0002229017758455576,0.0004110419404366175
+Linear Discriminant Analysis,wake_wear_min,9.837152752190104e-05,0.000201842948399137
+Linear Discriminant Analysis,n_valid_days,1.9526932429436704e-05,0.0004074757256052813
+Linear Discriminant Analysis,day_to_day_cv_mims,1.1789845995124893e-05,2.063223049148442e-05
+Linear Discriminant Analysis,relative_amplitude,-1.4737307493944974e-05,0.0002105940099081426
+Linear Discriminant Analysis,cycle_2013_2014,-2.0263797804154214e-05,0.00012988232066226223
+Linear Discriminant Analysis,peak_hour_sin,-4.1632893670306983e-05,0.00024156684674735412
+Linear Discriminant Analysis,mims_p50,-7.258123940755978e-05,0.0002535531697524771
+Linear Discriminant Analysis,intradaily_variability,-0.00015879448824701047,0.0015969191543010405
+Linear Discriminant Analysis,income_poverty_ratio,-0.0002586397465183132,0.0004085843752362638
+Linear Discriminant Analysis,active_bouts_10min,-0.00040159162920934687,0.0014555945057817647
+Linear Discriminant Analysis,peak_30min_mims,-0.0005765971556996541,0.0008672403820022114
+Linear Discriminant Analysis,weekend_minus_weekday_mims,-0.000593913492005016,0.0007746533596798692
+Linear Discriminant Analysis,peak_hour_cos,-0.0006705474909734054,0.0013736937524450306
+Linear Discriminant Analysis,race,-0.0018130572544396372,0.001834833956291422
+Linear Discriminant Analysis,smoking_status,-0.0019140078107729662,0.0008497398944703892

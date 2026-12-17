@@ -1,8 +1,11 @@
-"""Loading the tuned pipelines, feature importance and feature-selection stability."""
+"""Generic feature-importance and selection-stability helpers.
+
+The v1 helpers that rebuilt pipelines from cv_results_summary were removed:
+the end-to-end pipeline saves fitted models in models/tuned_pipelines.joblib
+(src/pipeline/train_stage.py) and computes importance in src/pipeline/experiments.py.
+"""
 
 from __future__ import annotations
-
-import ast
 
 import numpy as np
 import pandas as pd
@@ -10,61 +13,7 @@ from sklearn.inspection import permutation_importance
 from sklearn.model_selection import StratifiedKFold
 
 from src.features.selectors import correlation_filter, l1_selection, mutual_information_ranking
-from src.models.classifiers import RANDOM_STATE, get_models
-from src.models.pipeline import PROCESSED_DIR, build_pipeline
-
-CV_SUMMARY_FILE = PROCESSED_DIR / "cv_results_summary.parquet"
-
-
-# --- Tuned pipelines ---------------------------------------------------------
-def load_cv_summary() -> pd.DataFrame:
-    """CV results table with best_params converted from text back to dicts."""
-    summary = pd.read_parquet(CV_SUMMARY_FILE)
-    summary["best_params"] = summary["best_params"].map(ast.literal_eval)
-    return summary
-
-
-def make_tuned_pipeline(model_name: str, best_params: dict):
-    """Unfitted pipeline (impute -> scale -> classifier) with the tuned hyperparameters."""
-    pipe = build_pipeline(get_models()[model_name])
-    return pipe.set_params(**{f"clf__{k}": v for k, v in best_params.items()})
-
-
-def refit_tuned_pipeline(model_name: str, best_params: dict, X_train, y_train,
-                         sample_weight=None):
-    """Fit the tuned pipeline on training data, optionally with sample weights."""
-    pipe = make_tuned_pipeline(model_name, best_params)
-    fit_kwargs = {} if sample_weight is None else {"clf__sample_weight": np.asarray(sample_weight)}
-    return pipe.fit(X_train, y_train, **fit_kwargs)
-
-
-def load_or_rebuild_pipelines(data: dict, joblib_path) -> tuple[dict, str]:
-    """Return {(feature_set, model): fitted pipeline} and a note on where they came from.
-
-    Loads models/tuned_pipelines.joblib if it exists and is readable. Otherwise
-    refits every pipeline from cv_results_summary and saves the joblib file.
-    """
-    import joblib
-
-    if joblib_path.exists():
-        try:
-            stored = joblib.load(joblib_path)
-            pipes = {(s, m): p for s, models in stored.items() for m, p in models.items()}
-            return pipes, f"loaded {joblib_path.name}"
-        except Exception as err:   # e.g. saved with another scikit-learn version
-            print(f"Could not load {joblib_path.name} ({err!r}); rebuilding.")
-
-    pipes = {}
-    for _, r in load_cv_summary().iterrows():
-        X_train, _, y_train, _ = data[r.feature_set]
-        pipes[(r.feature_set, r.model)] = refit_tuned_pipeline(r.model, r.best_params, X_train, y_train)
-
-    nested = {}
-    for (s, m), p in pipes.items():
-        nested.setdefault(s, {})[m] = p
-    joblib_path.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(nested, joblib_path)
-    return pipes, f"rebuilt from cv_results_summary and saved to {joblib_path.name}"
+from src.models.classifiers import RANDOM_STATE
 
 
 # --- Feature importance ------------------------------------------------------
