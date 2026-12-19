@@ -1,0 +1,4 @@
+inputs,roc_auc_mean,roc_auc_sd
+Set D (no BMI),0.7758,0.018
+Demographics + clinical BMI,0.8347,0.0163
+Set E (all),0.8394,0.0159

@@ -5,7 +5,8 @@
 An end-to-end, leakage-safe machine-learning pipeline. It predicts **metabolic syndrome (MetS)** from
 wrist-worn accelerometer minute data (`PAXMIN`, MIMS units) and basic demographics, for adults in
 NHANES 2011–2012 (G) and 2013–2014 (H). It uses classical ML only: no neural networks, and no
-waist, BMI, blood-pressure or laboratory values as inputs.
+waist, blood-pressure or laboratory values as inputs. Clinical BMI is added only in Set E, on the
+lecturer's advice, and every result is also reported without it (Set D).
 
 > **Version 2 (branch `feature/end-to-end-pipeline`).** This version rebuilds the project from raw data and
 > fixes errors in v1, the progress-evaluation version. v1 results (n = 4,603, AUC 0.761) are superseded.
@@ -13,7 +14,33 @@ waist, BMI, blood-pressure or laboratory values as inputs.
 
 ---
 
-## Final model: Logistic Regression on Set D, F1-optimal threshold
+## Best model: Logistic Regression on Set E (Set D + clinical BMI), F1-optimal threshold
+
+**Set E** = Set D + clinical BMI (`BMXBMI` only, `src/features/clinical_bmi.py`), added on the lecturer's
+advice. Waist, blood pressure, glucose, lipids and medications still define the label and are never inputs.
+Same protocol as Set D (E16, `src/pipeline/set_e_evaluation.py`): GridSearchCV tuning, F1 threshold from
+out-of-fold training predictions (τ = 0.386), repeated 5-fold CV × 10.
+
+| Metric | Repeated 5-fold CV × 10 (mean ± SD) | Test set, n = 741 [95 % CI] | Set D test (no BMI) |
+|---|---|---|---|
+| ROC-AUC | **0.839 ± 0.016** | 0.865 [0.839, 0.890] | 0.814 |
+| PR-AUC | 0.786 ± 0.021 | 0.810 | 0.766 |
+| Accuracy | 0.744 ± 0.018 | 0.776 [0.748, 0.807] | 0.723 |
+| Precision | 0.667 ± 0.021 | 0.694 [0.651, 0.740] | 0.646 |
+| Recall | 0.857 ± 0.034 | 0.891 [0.855, 0.923] | 0.843 |
+| F1 | 0.749 ± 0.016 | 0.780 [0.748, 0.814] | 0.731 |
+| Balanced accuracy | 0.755 ± 0.017 | 0.787 | 0.735 |
+| Brier (lower is better) | 0.164 ± 0.008 | 0.149 | 0.177 |
+
+* All 8 models on Set E (test ROC-AUC): RF 0.879, GB 0.876, LR 0.865, LDA 0.864, SVM 0.863, DT 0.856,
+  k-NN 0.829, GNB 0.785. In repeated CV, LR and LDA lead (0.839). Figure `reports/figures/f23_roc_set_e.png`.
+* **How much does BMI do?** Repeated-CV ROC-AUC of LR: Set D (no BMI) 0.776 · demographics + clinical BMI only
+  0.835 · Set E (everything) 0.839. Once BMI is known, the wearable and lifestyle data add only about 0.005,
+  because BMI is measured at the same body exam as waist and carries most of that information
+  (`reports/tables/e16_bmi_comparison.csv`). Set D therefore stays the answer to the research question
+  "does wearable data predict MetS without a clinic visit?".
+
+## Model without BMI: Logistic Regression on Set D, F1-optimal threshold
 
 **Set D** = Set B + family history, alcohol and diet (11 questionnaire answers, none of them part of
 the MetS definition). The threshold (τ = 0.404) maximises F1 on out-of-fold **training** predictions.
@@ -122,6 +149,7 @@ All activity features are computed **per valid day** from the minute data and th
 | E12 | Set D tuned and scored on the test set; F1-optimal vs Youden-J threshold | LR Set D (F1): accuracy 0.723, precision 0.646, recall 0.843, F1 0.731; Youden J: accuracy 0.734, recall 0.698 |
 | E13 | Repeated 5-fold CV × 10, every metric, thresholds re-chosen in each fold | LR ROC-AUC 0.767 ± 0.020 (Set B), 0.776 ± 0.018 (Set D) |
 | E14 | Final summary (repeated CV next to test) | **Final model: LR, Set D, F1-optimal threshold** (table above) |
+| E16 | Set E = Set D + clinical BMI (lecturer's advice) | LR repeated-CV ROC-AUC 0.839 ± 0.016, test 0.865; demographics + BMI alone 0.835, so wearables add ≈ 0.005 once BMI is in |
 | E15 | Set D views: ROC, threshold effect, overfitting, validation curves, error analysis | LR: 0.5 → τ 0.40 cuts missed at-risk people 90 → 52 (recall 73% → 84%) for +43 false alarms; train − CV gap 0.015 |
 
 ```powershell
@@ -130,6 +158,8 @@ python -m src.features.extra_features            # new features -> data/processe
 python -m src.pipeline.improvements              # all checks (or --only quality/overfit/curves/features/lifestyle/errors)
 python scripts/predict_one.py --seqn 62205       # live demo
 python -m src.pipeline.final_evaluation          # E12-E14: Set D test metrics, two thresholds, repeated CV (~16 min)
+python -m src.features.clinical_bmi               # clinical BMI -> data/processed/clinical_bmi.parquet
+python -m src.pipeline.set_e_evaluation          # E16: Set E (Set D + clinical BMI), ~15 min
 python -m src.pipeline.set_d_figures             # E15: Set D ROC, confusion, overfitting, validation curves, errors (~7 min)
 ```
 
