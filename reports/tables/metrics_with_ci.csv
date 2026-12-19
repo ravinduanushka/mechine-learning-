@@ -191,6 +191,30 @@ Gaussian Naive Bayes,0.5,0.5,balanced_accuracy,0.7828,0.7517,0.8131
 Gaussian Naive Bayes,0.5,0.5,roc_auc,0.8602,0.8312,0.8884
 Gaussian Naive Bayes,0.5,0.5,pr_auc,0.8169,0.7731,0.8602
 Gaussian Naive Bayes,0.5,0.5,brier,0.1907,0.1632,0.217
+XGBoost,accuracy-optimal,0.51,accuracy,0.803,0.7733,0.834
+XGBoost,accuracy-optimal,0.51,precision,0.7761,0.7329,0.8243
+XGBoost,accuracy-optimal,0.51,recall,0.7855,0.7406,0.8281
+XGBoost,accuracy-optimal,0.51,f1,0.7808,0.7453,0.816
+XGBoost,accuracy-optimal,0.51,balanced_accuracy,0.8013,0.771,0.8328
+XGBoost,accuracy-optimal,0.51,roc_auc,0.8954,0.873,0.9183
+XGBoost,accuracy-optimal,0.51,pr_auc,0.8744,0.8434,0.9038
+XGBoost,accuracy-optimal,0.51,brier,0.1312,0.1159,0.1455
+XGBoost,F1-optimal,0.3409,accuracy,0.8016,0.7733,0.8327
+XGBoost,F1-optimal,0.3409,precision,0.7266,0.6853,0.7708
+XGBoost,F1-optimal,0.3409,recall,0.8912,0.8558,0.9226
+XGBoost,F1-optimal,0.3409,f1,0.8005,0.769,0.8318
+XGBoost,F1-optimal,0.3409,balanced_accuracy,0.8103,0.7836,0.84
+XGBoost,F1-optimal,0.3409,roc_auc,0.8954,0.873,0.9183
+XGBoost,F1-optimal,0.3409,pr_auc,0.8744,0.8434,0.9038
+XGBoost,F1-optimal,0.3409,brier,0.1312,0.1159,0.1455
+XGBoost,0.5,0.5,accuracy,0.8057,0.7773,0.834
+XGBoost,0.5,0.5,precision,0.7758,0.7328,0.8238
+XGBoost,0.5,0.5,recall,0.7946,0.7508,0.8363
+XGBoost,0.5,0.5,f1,0.7851,0.7484,0.8186
+XGBoost,0.5,0.5,balanced_accuracy,0.8046,0.7757,0.8338
+XGBoost,0.5,0.5,roc_auc,0.8954,0.873,0.9183
+XGBoost,0.5,0.5,pr_auc,0.8744,0.8434,0.9038
+XGBoost,0.5,0.5,brier,0.1312,0.1159,0.1455
 Majority baseline,accuracy-optimal,0.45,accuracy,0.5533,0.5182,0.5897
 Majority baseline,accuracy-optimal,0.45,precision,0.0,0.0,0.0
 Majority baseline,accuracy-optimal,0.45,recall,0.0,0.0,0.0

@@ -1,0 +1,5 @@
+strategy,threshold,blood_tests_per_100,tests_saved_per_100,mets_found_per_100,mets_missed_per_100,sensitivity,npv
+Test everyone,0.0,100.0,0.0,44.669,0.0,1.0,
+"LR, 80% sensitivity target",0.495,48.043,51.957,36.707,7.962,0.822,0.847
+"LR, 90% sensitivity target",0.309,58.839,41.161,41.161,3.509,0.921,0.915
+"LR, 95% sensitivity target",0.213,66.532,33.468,42.375,2.294,0.949,0.931

@@ -1,4 +1,4 @@
-"""The eight classifiers, their GridSearchCV grids, and a majority-class baseline.
+"""The nine classifiers (eight from scikit-learn + XGBoost), their GridSearchCV grids, and a majority baseline.
 
 Grid keys use the "clf__" prefix because the classifier is the pipeline step named "clf".
 Models that support it use class_weight="balanced" (the classes are 55 / 45).
@@ -14,6 +14,7 @@ from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
+from xgboost import XGBClassifier
 
 from src.config import RANDOM_STATE
 
@@ -45,11 +46,17 @@ MODELS = {
     "Gaussian Naive Bayes": (
         GaussianNB(),
         {"clf__var_smoothing": [1e-9, 1e-8, 1e-7, 1e-6, 1e-5]}),
+    # XGBoost: regularised gradient boosting (L1/L2 on leaf weights, column subsampling, histogram splits)
+    "XGBoost": (
+        XGBClassifier(n_estimators=300, tree_method="hist", eval_metric="logloss", n_jobs=1,
+                      random_state=RANDOM_STATE),
+        {"clf__learning_rate": [0.03, 0.1], "clf__max_depth": [2, 3, 4], "clf__min_child_weight": [1, 5],
+         "clf__subsample": [0.8, 1.0], "clf__colsample_bytree": [0.6, 1.0], "clf__reg_lambda": [1, 10]}),
 }
 MODEL_NAMES = list(MODELS)
 SHORT = {"Logistic Regression": "LR", "Linear Discriminant Analysis": "LDA", "k-Nearest Neighbours": "kNN",
          "Support Vector Machine": "SVM", "Decision Tree": "DT", "Random Forest": "RF",
-         "Gradient Boosting": "GB", "Gaussian Naive Bayes": "GNB", "Majority baseline": "Base"}
+         "Gradient Boosting": "GB", "Gaussian Naive Bayes": "GNB", "XGBoost": "XGB", "Majority baseline": "Base"}
 
 
 def baseline_model() -> DummyClassifier:
