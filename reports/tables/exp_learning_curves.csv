@@ -17,6 +17,12 @@ Gradient Boosting,473,0.946,0.8682
 Gradient Boosting,947,0.9174,0.8743
 Gradient Boosting,1657,0.9046,0.8767
 Gradient Boosting,2368,0.8984,0.8768
+XGBoost,118,0.9967,0.8501
+XGBoost,236,0.9891,0.8623
+XGBoost,473,0.9735,0.8713
+XGBoost,947,0.9517,0.8749
+XGBoost,1657,0.9359,0.8798
+XGBoost,2368,0.9266,0.8822
 k-Nearest Neighbours,118,1.0,0.8622
 k-Nearest Neighbours,236,1.0,0.8629
 k-Nearest Neighbours,473,1.0,0.8635

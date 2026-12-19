@@ -17,7 +17,7 @@ experiments and notebooks have been removed; they are still on `main`.
 | Precision / Recall / F1 | 0.794 / 0.782 / 0.788 |
 | Majority-class baseline accuracy | 55.3% |
 
-All eight models, on the same 741 test participants:
+All nine models (eight from scikit-learn plus XGBoost), on the same 741 test participants:
 
 | Model | CV ROC-AUC | Test ROC-AUC | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|
@@ -25,13 +25,14 @@ All eight models, on the same 741 test participants:
 | Linear Discriminant Analysis | 0.883 | 0.888 | 0.803 | 0.807 | 0.734 | 0.769 |
 | Support Vector Machine | 0.882 | 0.891 | 0.800 | 0.780 | 0.770 | 0.775 |
 | Random Forest | 0.879 | 0.889 | 0.798 | 0.791 | 0.743 | 0.766 |
+| XGBoost | 0.882 | 0.895 | 0.803 | 0.776 | 0.785 | 0.781 |
 | Gradient Boosting | 0.878 | 0.894 | 0.804 | 0.777 | 0.789 | 0.783 |
 | k-Nearest Neighbours | 0.871 | 0.879 | 0.798 | 0.758 | 0.804 | 0.780 |
 | Decision Tree | 0.858 | 0.864 | 0.795 | 0.769 | 0.773 | 0.771 |
 | Gaussian Naive Bayes | 0.853 | 0.860 | 0.768 | 0.756 | 0.710 | 0.732 |
 
 Each threshold is chosen for accuracy on out-of-fold **training** predictions; the test set is used once.
-DeLong tests: Logistic Regression's test ROC-AUC does not differ significantly from LDA, SVM, RF or GB
+DeLong tests: Logistic Regression's test ROC-AUC does not differ significantly from LDA, SVM, RF, GB or XGBoost
 (p > 0.2); it is better than k-NN (p = 0.03), the decision tree and naive Bayes (p < 0.001).
 Full tables are in `reports/tables/`.
 
@@ -109,6 +110,21 @@ accuracy, ROC-AUC 0.86) therefore comes from the label itself. Waist, triglyceri
 medicines are not used. Of the wrist-watch features, only total activity, wear time and resting pulse added to
 training CV ROC-AUC; the engineered activity features, tertiles and PCA / k-means phenotypes repeat the same signal.
 
+### Is the model useful before a blood test?
+
+Decision curve analysis (`f32`): the selected LR has a higher net benefit than "test everyone" or "test no one"
+for every threshold probability from 0.10 to 0.60. As a first step before a blood test (`f33`,
+`reports/tables/triage_blood_tests.csv`), with thresholds fixed on out-of-fold training predictions:
+
+| Sensitivity target | Blood tests saved per 100 | MetS missed per 100 | Test sensitivity |
+|---|---|---|---|
+| 80% | 52 | 8.0 | 0.822 |
+| 90% | 41 | 3.5 | 0.921 |
+| 95% | 33 | 2.3 | 0.949 |
+
+SHAP (`f29`-`f31`): blood pressure, self-reported health and weight, and demographics carry most of the weight;
+higher daily MIMS lowers the predicted risk.
+
 ## Notebooks
 
 Run them in order. Each one saves its tables to `reports/tables/` and its figures to `reports/figures/`.
@@ -118,9 +134,9 @@ Run them in order. Each one saves its tables to `reports/tables/` and its figure
 | `01_data_cohort_quality` | builds the dataset; cohort attrition; data quality | cohort selection, missing values, duplicates, IQR outliers |
 | `02_eda` | training-set exploration | class balance, prevalence by age/sex, label criteria, Mann-Whitney U, chi-squared, Spearman correlations, 24-h activity profile |
 | `03_feature_engineering_selection` | how features are built and checked | feature engineering, PCA, k-means (silhouette), correlation filter, mutual information, L1 (lasso), RFECV |
-| `04_model_training` | tuning the 8 models | GridSearchCV (stratified 5-fold), leakage-safe pipelines, out-of-fold threshold, repeated CV (5 × 10), validation curves, learning curves |
+| `04_model_training` | tuning the 9 models | GridSearchCV (stratified 5-fold), leakage-safe pipelines, out-of-fold threshold, repeated CV (5 × 10), validation curves, learning curves |
 | `05_experiments` | checks of the design choices | group ablation, extra accelerometer features (tertiles, PCA + k-means inside CV), class imbalance (class weights, SMOTE), outlier capping, survey weights, cross-cycle validation |
-| `06_evaluation` | held-out test set | bootstrap 95% CIs, ROC/PR curves, confusion matrix, calibration, DeLong tests, threshold choice, permutation and group importance, LR odds ratios, error analysis |
+| `06_evaluation` | held-out test set | bootstrap 95% CIs, ROC/PR curves, confusion matrix, calibration, DeLong tests, threshold choice, permutation and group importance, LR odds ratios, SHAP (LR and XGBoost), decision curve analysis, blood-test triage, error analysis |
 
 ### Main experiment results
 
@@ -142,12 +158,13 @@ data/processed/          minute streams (input), final_dataset.parquet, predicti
 src/config.py            paths, constants and the 27 features
 src/data/                cohort selection and the metabolic-syndrome label
 src/features/            accelerometer, questionnaire and examination features; transformers; selectors
-src/models/              the eight classifiers + grids, leakage-safe pipeline
+src/models/              the nine classifiers (incl. XGBoost) + grids, leakage-safe pipeline
 src/evaluation/          metrics, bootstrap CIs, DeLong test, evaluation figures
-src/analysis/            data quality, EDA, feature analysis, experiments (used by the notebooks)
+src/analysis/            data quality, EDA, feature analysis, experiments, SHAP (explain.py), decision curves (decision_curve.py)
 src/pipeline/            data_stage -> train_stage -> evaluate_stage; make_notebooks runs notebooks 01-06
 notebooks/               01-06 (see above)
-reports/tables, reports/figures   outputs (f01-f28)
+reports/tables, reports/figures   outputs (f01-f33)
+reports/paper/           discussion report (LaTeX source + PDF)
 tests/                   checks on the dataset, split and pipeline
 ```
 

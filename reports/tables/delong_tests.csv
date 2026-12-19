@@ -6,3 +6,4 @@ Logistic Regression,Decision Tree,0.8923,0.8644,0.0279,3.3382,0.0008
 Logistic Regression,Random Forest,0.8923,0.8887,0.0036,0.7065,0.4799
 Logistic Regression,Gradient Boosting,0.8923,0.894,-0.0017,-0.3876,0.6983
 Logistic Regression,Gaussian Naive Bayes,0.8923,0.8602,0.0322,4.088,0.0
+Logistic Regression,XGBoost,0.8923,0.8954,-0.0031,-0.763,0.4454

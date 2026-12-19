@@ -1,10 +1,11 @@
 model,cv_roc_auc,cv_roc_auc_std,train_roc_auc,threshold_accuracy,threshold_f1,best_params,tuning_seconds
-Logistic Regression,0.8831,0.0074,0.8881,0.565,0.3769,"{'clf__C': 1, 'clf__l1_ratio': 1.0}",35.2
-Linear Discriminant Analysis,0.8829,0.0111,0.888,0.575,0.3464,{'clf__shrinkage': None},0.8
-k-Nearest Neighbours,0.8714,0.0118,1.0,0.43,0.364,"{'clf__n_neighbors': 51, 'clf__p': 2, 'clf__weights': 'distance'}",6.0
-Support Vector Machine,0.8816,0.0085,0.8862,0.51,0.4102,"{'clf__C': 1, 'clf__kernel': 'linear'}",8.5
-Decision Tree,0.858,0.0095,0.8922,0.545,0.5536,"{'clf__criterion': 'gini', 'clf__max_depth': 8, 'clf__min_samples_leaf': 50}",4.4
-Random Forest,0.8787,0.0081,0.9552,0.575,0.4482,"{'clf__max_depth': None, 'clf__max_features': 0.3, 'clf__min_samples_leaf': 10}",66.7
-Gradient Boosting,0.8779,0.0077,0.899,0.485,0.4318,"{'clf__learning_rate': 0.05, 'clf__max_depth': 2, 'clf__n_estimators': 100, 'clf__subsample': 0.7}",52.0
-Gaussian Naive Bayes,0.8533,0.0138,0.8581,0.85,0.2834,{'clf__var_smoothing': 1e-09},1.1
+Logistic Regression,0.8831,0.0074,0.8881,0.565,0.3769,"{'clf__C': 1, 'clf__l1_ratio': 1.0}",34.6
+Linear Discriminant Analysis,0.8829,0.0111,0.888,0.575,0.3464,{'clf__shrinkage': None},0.6
+k-Nearest Neighbours,0.8714,0.0118,1.0,0.43,0.364,"{'clf__n_neighbors': 51, 'clf__p': 2, 'clf__weights': 'distance'}",5.2
+Support Vector Machine,0.8816,0.0085,0.8862,0.51,0.4102,"{'clf__C': 1, 'clf__kernel': 'linear'}",7.5
+Decision Tree,0.858,0.0095,0.8922,0.545,0.5536,"{'clf__criterion': 'gini', 'clf__max_depth': 8, 'clf__min_samples_leaf': 50}",3.9
+Random Forest,0.8787,0.0081,0.9552,0.575,0.4482,"{'clf__max_depth': None, 'clf__max_features': 0.3, 'clf__min_samples_leaf': 10}",35.7
+Gradient Boosting,0.8779,0.0077,0.899,0.485,0.4318,"{'clf__learning_rate': 0.05, 'clf__max_depth': 2, 'clf__n_estimators': 100, 'clf__subsample': 0.7}",27.4
+Gaussian Naive Bayes,0.8533,0.0138,0.8581,0.85,0.2834,{'clf__var_smoothing': 1e-09},0.5
+XGBoost,0.8822,0.0072,0.9268,0.51,0.3409,"{'clf__colsample_bytree': 0.6, 'clf__learning_rate': 0.03, 'clf__max_depth': 3, 'clf__min_child_weight': 1, 'clf__reg_lambda': 10, 'clf__subsample': 0.8}",65.6
 Majority baseline,0.5,0.0,0.5,0.45,0.4464,{},0.0

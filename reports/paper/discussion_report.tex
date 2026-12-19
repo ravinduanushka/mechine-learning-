@@ -1,0 +1,369 @@
+\documentclass[conference,10pt]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\graphicspath{{../figures/}}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\ours}[1]{\textbf{#1}}
+
+\begin{document}
+
+\title{From Wrist to Blood Test: Leakage-Aware Screening for\\Metabolic Syndrome with Wrist Accelerometry and Non-Laboratory Data}
+
+\author{\IEEEauthorblockN{Team CYLIX (Group 14)}
+\IEEEauthorblockA{EC5203 Machine Learning, Department of Computer Engineering, Faculty of Engineering\\
+University of Ruhuna, Sri Lanka}}
+
+\maketitle
+
+\begin{abstract}
+Metabolic syndrome (MetS) is defined by blood tests and clinical measurements, so large-scale screening is costly.
+We ask whether data that can be collected \emph{without a laboratory} (a wrist accelerometer, a short questionnaire
+and a blood-pressure cuff) can decide who needs a blood test. Using 3{,}701 adults from the NHANES 2011--2014 fasting
+subsample with minute-level wrist MIMS data, we build a leakage-safe pipeline of nine tuned classifiers on 27
+non-laboratory features. Inputs that are themselves MetS criteria (measured waist, lipid and glucose medication) are
+excluded after we show they inflate ROC-AUC from 0.892 to 0.939. The selected logistic regression reaches accuracy
+0.812 and ROC-AUC 0.892 (95\% CI 0.869--0.915) on a held-out test set and 0.878--0.881 when trained on one survey
+cycle and tested on the other. Beyond accuracy, decision curve analysis shows positive net benefit over
+``test everyone'' for all threshold probabilities from 0.10 to 0.60, and a triage rule fixed on training data
+avoids 41 of every 100 blood tests while still sending 92\% of MetS cases for testing.
+SHAP explanations make each prediction auditable.
+\end{abstract}
+
+\begin{IEEEkeywords}
+metabolic syndrome, wearable accelerometry, NHANES, XGBoost, SHAP, decision curve analysis, label leakage, screening
+\end{IEEEkeywords}
+
+\section{Introduction and Contributions}
+MetS, the co-occurrence of central obesity, high triglycerides, low HDL cholesterol, high blood pressure (BP) and high
+fasting glucose, affects roughly a third of adults and doubles cardiovascular risk. Prior machine-learning (ML)
+models reach high ROC-AUC, but many use inputs that are components of the label itself (waist, triglyceride--glucose
+index, HbA1c) \cite{kim2022,li2024}, which answers ``does the person have MetS?'' with the very tests we want to avoid.
+Our contributions are:
+\begin{enumerate}
+\item \textbf{Screening framing.} The model is evaluated as a \emph{first step before a blood test}: decision curve
+analysis (DCA) \cite{vickers2006} and a sensitivity-targeted triage rule report blood tests saved and cases missed per
+100 people, not only accuracy.
+\item \textbf{Explicit leakage audit.} We quantify how much label-component inputs inflate performance
+($+0.047$ AUC) and remove them, keeping only non-laboratory inputs.
+\item \textbf{An honest test of the wearable.} Nested feature sets show that the wrist sensor adds
+$+0.025$ test AUC over demographics alone, but its added value shrinks to $\approx$0.001 once self-reported health
+and BP are known, a result useful for anyone designing wearable-based screening.
+\item \textbf{Robustness.} Cross-cycle (temporal) validation, survey-weighted evaluation, bootstrap CIs, DeLong tests
+and SHAP explanations of both a linear and a boosted model.
+\end{enumerate}
+
+\begin{table*}[!t]
+\centering\scriptsize\raggedright
+\caption{Comparison of the proposed method with existing approaches.}
+\label{tab:lit}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.55cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Ref.} & \textbf{Dataset} & \textbf{Samples} & \textbf{Techniques / Methods} & \textbf{Metrics} &
+\textbf{Results} & \textbf{Other relevant details} \\ \midrule
+\cite{smirnova2020} & NHANES 2003--06, hip accelerometer (age $\ge$50) & 2{,}978 (297 deaths) & LR with forward
+selection of physical-activity features & AUC (10-fold CV) & AUC 0.798 $\rightarrow$ 0.838 after adding activity &
+Outcome is 5-year mortality; hip-worn activity counts \\
+\cite{lam2021} & UK Biobank, wrist accelerometer & 3{,}103 T2D cases + matched controls & RF, LR, XGBoost;
+activity + socio-demographic features & AUC, F1, precision, recall & AUC 0.86 (activity + demographics); 0.78--0.80
+activity only & Uses waist / body fat as inputs; outcome is diagnosed T2D \\
+\cite{ballinger2018} & Cardiogram app, Apple Watch HR + steps & 14{,}011 users & Semi-supervised CNN + BiLSTM;
+LR/SVM/RF/MLP baselines & AUC & Diabetes 0.845, hypertension 0.809, high cholesterol 0.744 & Deep learning;
+self-reported labels; single random split \\
+\cite{kim2022} & KDCC (Korea), adults 30--55 & 1{,}991 (674 MetS or pre-MetS) & 9 models incl.\ XGBoost, RF, SVM,
+1D-CNN + SMOTE & AUC, F1, accuracy, sens., spec. & XGBoost AUC 0.851, F1 0.851 & Inputs include BMI, waist-to-hip
+ratio, HbA1c, HOMA-IR (overlap with label); single hold-out \\
+\cite{li2024} & CHARLS; external KNHANES, UK Biobank, NHANES & 6{,}155 dev.; NHANES ext.\ 2{,}549 & LASSO + 9
+models (LR, LGBM, RF, XGB, SVM, MLP, \dots) & AUROC, PR-AUC, Brier, DCA & NHANES AUC 0.906, PR-AUC 0.826 &
+Predictors include TyG index (from triglycerides and glucose, which define MetS) and BMI \\
+\cite{kim2025} & KDCC Fitbit sub-cohort & 272 (88 MetS) & XGBoost, EBM, TabNet + SHAP on circadian HR / step
+markers & Accuracy & 69.5\% markers only; 90.4\% after adding BMI, weight, height & Small cohort; accuracy only;
+consumer device \\ \midrule
+\ours{Ours} & \ours{NHANES 2011--14, wrist ActiGraph minute MIMS + questionnaire + BP} & \ours{3{,}701 adults
+(1{,}653 MetS); test 741} & \ours{Leakage-safe pipeline; 9 tuned classifiers incl.\ XGBoost; group-wise feature
+selection on training CV; training-data thresholds; SHAP} & \ours{Acc., ROC-/PR-AUC, F1, Brier, bootstrap CI, DeLong,
+DCA, triage} & \ours{LR: acc.\ 0.812, AUC 0.892 [0.869, 0.915]; cross-cycle AUC 0.878--0.881; 41 blood tests saved
+/ 100 at 92\% sensitivity} & \ours{No lab values or label components as inputs; leakage quantified (+0.047 AUC);
+temporal and survey-weighted validation} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Methodology}
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[node distance=3mm and 4mm, every node/.style={font=\scriptsize},
+  box/.style={draw, rounded corners, fill=blue!6, align=center, minimum height=8mm, text width=19mm},
+  hl/.style={box, fill=orange!15}, arr/.style={-Stealth, thick}]
+\node[box] (raw) {NHANES G/H\\PAXMIN, BPX,\\questionnaires};
+\node[box, right=of raw] (coh) {Cohort + wear QC\\$n=3{,}701$};
+\node[box, right=of coh] (fe) {27 features\\(no lab, no\\label components)};
+\node[box, right=of fe] (split) {80/20 stratified\\split};
+\node[box, below=of split] (cv) {9 classifiers\\GridSearchCV\\5-fold, ROC-AUC};
+\node[box, left=of cv] (thr) {Threshold from\\out-of-fold\\training preds};
+\node[hl, left=of thr] (ev) {Test once: CI,\\DeLong, SHAP,\\cross-cycle};
+\node[hl, left=of ev] (dec) {DCA + blood-test\\triage rule};
+\draw[arr] (raw)--(coh); \draw[arr] (coh)--(fe); \draw[arr] (fe)--(split); \draw[arr] (split)--(cv);
+\draw[arr] (cv)--(thr); \draw[arr] (thr)--(ev); \draw[arr] (ev)--(dec);
+\end{tikzpicture}}
+\caption{Pipeline. All data-dependent steps are fitted on training folds only; the test set is scored once.}
+\label{fig:pipeline}
+\end{figure}
+
+\textbf{Label.} MetS is defined by the harmonised criteria: $\ge$3 of 5 components (waist; triglycerides
+$\ge$150\,mg/dL or treated; HDL $<$40/50\,mg/dL or treated; BP $\ge$130/85 or treated; fasting glucose
+$\ge$100\,mg/dL or treated). Prevalence is 44.7\%.
+\textbf{Split and tuning.} A stratified 80/20 split gives 2{,}960 training and 741 test participants. Nine classifiers
+(logistic regression with elastic-net, LDA, $k$NN, SVM, decision tree, random forest, gradient boosting, Gaussian NB and
+XGBoost) and a majority baseline are tuned with \texttt{GridSearchCV} (stratified 5-fold, ROC-AUC) inside one
+\texttt{Pipeline}, so preprocessing never sees validation or test rows. The final model is chosen by \emph{training}
+CV AUC, not test results.
+\textbf{Decision threshold.} The default 0.5 is not assumed: the threshold maximising out-of-fold training accuracy is
+used (0.565 for LR); F1-optimal and 0.5 thresholds are reported for comparison.
+\textbf{Evaluation.} Accuracy, precision, recall, F1, ROC-AUC, PR-AUC and Brier score with 1{,}000$\times$ bootstrap
+95\% CIs; DeLong tests against the best model; repeated 5$\times$10 CV; learning and validation curves; cross-cycle
+validation; NHANES fasting-subsample survey weights; SHAP \cite{lundberg2017}; DCA \cite{vickers2006}.
+
+\section{Data Preprocessing}
+\textbf{Cohort.} Of 14{,}693 participants with accelerometry, we keep adults ($\ge$20\,y, 9{,}504), non-pregnant
+(9{,}399), in the fasting subsample (4{,}163), with all five label components (3{,}963) and $\ge$3 valid days
+($\ge$600 wake-wear minutes on days 2--8; 3{,}701). Wear and sleep classification follows the CDC PAXMIN flags.
+\textbf{Quality.} No duplicates; missingness is $\le$6.9\% (income-to-poverty ratio) and is imputed by the training
+median (mode for categories) inside the pipeline. IQR outliers (e.g., very high MIMS) are physiologically plausible and
+kept; a sensitivity test showed clipping changed CV AUC by $<$0.002. Numeric features are standardised and
+categorical ones one-hot encoded.
+
+\section{Feature Engineering}
+\textbf{Wrist accelerometry.} Minute-level MIMS are aggregated per valid day: total daily MIMS, wake-wear and
+sleep-wear minutes. We also engineered 18 further activity features (intensity-bout, hourly-profile, variability and
+day-to-day regularity), intensity tertiles, PCA scores (3 PCs explain 71.6\% of variance) and $k$-means activity
+phenotypes, all fitted inside CV.
+\textbf{Questionnaire and examination.} Demographics, smoking, family history of diabetes/early heart disease, six
+24-h dietary-recall ratios, self-rated health, perceived overweight, self-reported BMI, resting pulse and six BP
+features (systolic, diastolic, pulse pressure, mean arterial pressure, BP medication, high-or-treated flag).
+\textbf{Selection.} Group forward/backward selection, mutual information, L1 and RFECV were run on training CV only.
+The final set has 27 inputs in 8 groups (Table~\ref{tab:history}). Measured waist and lipid/glucose medication were
+\emph{rejected}: they are label criteria and raise test AUC to 0.939, i.e., the model would partly read the answer.
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Feature-set history (test ROC-AUC; LR / GB). Each row adds to the previous one.}
+\label{tab:history}
+\begin{tabularx}{\columnwidth}{@{}Xcc@{}}
+\toprule
+Feature set & LR & GB \\ \midrule
+Set 0: demographics + smoking & 0.777 & 0.781 \\
+Set A: + basic wrist activity (MIMS, wear time) & 0.802 & 0.803 \\
+Set B: + engineered activity, tertiles, PCA, $k$-means & 0.814 & 0.809 \\
+Set D: + family history, alcohol, diet & 0.814 & 0.812 \\
++ questionnaire (self-rated health, self-reported BMI, pulse) & 0.862 & 0.865 \\
+\ours{Final 27: watch + questionnaire + BP} & \ours{0.892} & \ours{0.894} \\ \midrule
+\textcolor{gray}{Rejected: + measured waist, lipid/glucose medication} & \textcolor{gray}{0.939} & \textcolor{gray}{0.944} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Implementation}
+The system is a reproducible Python 3.14 package (\texttt{scikit-learn} 1.9, \texttt{imbalanced-learn},
+\texttt{xgboost} 3.4, \texttt{shap} 0.54) with three stages (data, training and evaluation) driven by one command,
+six generated Jupyter notebooks and unit tests that guard the feature list and leakage rules. A fixed random seed makes
+all results repeatable. Full tuning of nine models takes $\approx$4.5\,min on a laptop CPU; XGBoost \cite{chen2016} uses histogram
+splits, L2 leaf regularisation and column subsampling (best: depth 3, learning rate 0.03, 300 trees).
+
+\section{Results and Discussion}
+\begin{table}[t]
+\centering\scriptsize
+\caption{Test-set results (n=741), accuracy-optimal threshold from training data.}
+\label{tab:results}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Model & CV AUC & Test AUC & Acc. & Prec. & Rec. & F1 & Brier \\ \midrule
+\ours{LR (selected)} & \ours{0.883} & \ours{0.892} & \ours{0.812} & \ours{0.794} & \ours{0.782} & \ours{0.788} & \ours{0.133} \\
+XGBoost & 0.882 & 0.895 & 0.803 & 0.776 & 0.785 & 0.781 & 0.131 \\
+Gradient Boosting & 0.878 & 0.894 & 0.804 & 0.777 & 0.789 & 0.783 & 0.133 \\
+LDA & 0.883 & 0.888 & 0.803 & 0.807 & 0.734 & 0.769 & 0.136 \\
+SVM (Platt) & 0.882 & 0.891 & 0.800 & 0.780 & 0.770 & 0.775 & 0.133 \\
+Random Forest & 0.879 & 0.889 & 0.798 & 0.791 & 0.743 & 0.766 & 0.137 \\
+$k$NN & 0.871 & 0.879 & 0.798 & 0.758 & 0.804 & 0.780 & 0.141 \\
+Decision Tree & 0.858 & 0.864 & 0.795 & 0.769 & 0.773 & 0.771 & 0.150 \\
+Gaussian NB & 0.853 & 0.860 & 0.768 & 0.756 & 0.710 & 0.732 & 0.191 \\
+Majority baseline & 0.500 & 0.500 & 0.553 & -- & 0.000 & -- & 0.247 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Discrimination.} Table~\ref{tab:results} shows that LR, LDA, SVM, RF, GB and XGBoost are statistically tied
+(DeLong $p>0.26$ vs.\ LR), while $k$NN, the decision tree and Gaussian NB are significantly worse ($p<0.034$). LR is
+kept: highest training-CV AUC and test accuracy, comparable calibration (Brier 0.133 vs.\ 0.131 for XGBoost) and
+directly interpretable odds ratios. CV and test AUC agree within 0.01 and
+repeated CV gives $0.881\pm0.013$, so the models are not over-fitted.
+\textbf{Robustness.} Training on 2011--12 and testing on 2013--14 gives AUC 0.878 (reverse: 0.881). Survey-weighted
+test AUC is 0.876, so results hold for the U.S. population. SMOTE and class weights changed AUC by $<$0.001 (classes
+are 55/45) but raised recall by $\approx$0.03.
+
+\textbf{What the model uses (SHAP).} BP (XGBoost: 32.6\% of mean $|$SHAP$|$), self-reported health and weight
+(26.9\%) and demographics (16.6\%) dominate; diet adds 8.7\% and the wrist sensor 7.3\%. Higher self-reported BMI, age,
+treated/high BP and resting pulse raise risk; higher daily MIMS lowers it (Appendix Fig.~\ref{fig:shap}). Group
+ablation agrees: removing self-reported health/weight or BP costs 0.040 and 0.038 CV AUC, the wrist group only 0.001.
+The wearable therefore carries real but \emph{redundant} signal: it is the strongest single block when nothing else
+is known (+0.025 AUC over Set~0), but most of it is already captured by self-reported BMI and age. Adding 18 engineered
+activity features, PCA or $k$-means changed CV AUC by $<$0.002.
+
+\textbf{Clinical usefulness.} DCA (Appendix Fig.~\ref{fig:dca}) shows net benefit above ``test everyone'' and
+``test no one'' for every threshold probability between 0.10 and 0.60 (e.g., at 0.30: 0.334 vs.\ 0.210). For triage
+we fix the threshold on out-of-fold training predictions so that 90\% of MetS cases are still referred. On the test
+set this rule (threshold 0.309) refers 59 of every 100 people, \textbf{saves 41 blood tests per 100}, reaches 92.1\%
+sensitivity and an NPV of 0.915, and misses 3.5 cases per 100. A 95\% target saves 33 tests with 2.3 misses.
+\textbf{Errors.} Misses concentrate in people not on BP medication (miss rate 0.47 vs.\ 0.02) and adults aged 20--39
+(0.50), whose MetS is driven by lipids and glucose that no non-laboratory input measures. False alarms concentrate in
+treated hypertensives (0.83), people who usually need blood tests anyway.
+
+
+\textbf{Comparison with existing work.} Table~\ref{tab:lit} places our work among wearable and MetS studies.
+Studies with higher AUC \cite{li2024,kim2025} use inputs derived from the label (TyG index, measured BMI/waist), and our
+own audit shows such inputs add $\approx$0.05 AUC. Wearable-only models \cite{ballinger2018,lam2021,kim2025} report
+0.56--0.80 AUC or 70\% accuracy, consistent with our finding that activity alone is weak. To our knowledge, ours is the
+first NHANES wrist-accelerometer MetS model that combines a leakage audit, temporal validation and a decision-analytic
+blood-test triage evaluation.
+
+\section{Challenges and Future Directions}
+\textbf{Challenges.} (i)~\emph{Label proxies:} the BP criterion includes treatment, so BP-medication inputs partly
+mirror one of five criteria; we keep BP (measurable with a cuff) but report it as a limitation. (ii)~Only the
+fasting subsample (44\% of eligible adults) has full labels, reducing $n$. (iii)~Wrist MIMS is device-specific; transfer to
+consumer watches needs recalibration. (iv)~The design is cross-sectional, so the model detects, not predicts, MetS.
+(v)~Lipid- and glucose-driven MetS in young, untreated adults remains hard to detect without blood.
+
+\textbf{Future work.} (1)~\emph{Cost-aware screening tiers:} Tier~1 watch + age (zero cost), Tier~2 + questionnaire,
+Tier~3 + BP cuff, each reported with accuracy and blood tests saved, answering ``how far can a watch alone go?''.
+(2)~Self-supervised wearable foundation models and 1D-CNN/transformer encoders on raw minute data, plus heart-rate
+variability and SpO$_2$ from modern watches. (3)~External validation on UK Biobank and on Sri Lankan cohorts.
+(4)~Conformal prediction for per-person uncertainty and a fairness audit across sex, age and ethnicity.
+
+\textbf{Production plan.} The fitted pipeline is serialised (\texttt{joblib}) and served behind a REST API that
+accepts a 7-day activity summary and the 27 answers, returns risk, the triage decision and the top SHAP reasons.
+Deployment would add versioned models, input validation, drift monitoring of feature distributions and monthly
+calibration checks against confirmed blood results, with periodic threshold re-estimation, privacy-preserving
+on-device feature extraction, and clinical-safety review before use.
+
+\section{Conclusion}
+A model built only from a wrist sensor, a questionnaire and a BP cuff identifies MetS with 81\% accuracy and AUC 0.89,
+transfers across survey cycles, and, used as a triage step, could avoid about 41\% of blood tests while referring
+92\% of cases. The wearable is most valuable when little else is known; label-derived inputs must be excluded to
+report honest performance.
+
+\begin{thebibliography}{9}\scriptsize
+\bibitem{vickers2006} A.~J. Vickers and E.~B. Elkin, ``Decision curve analysis: a novel method for evaluating
+prediction models,'' \emph{Med. Decis. Making}, vol.~26, no.~6, pp.~565--574, 2006.
+\bibitem{lundberg2017} S.~M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in
+\emph{Proc. NeurIPS}, 2017.
+\bibitem{smirnova2020} E.~Smirnova \emph{et al.}, ``The predictive performance of objective measures of physical
+activity derived from accelerometry data for 5-year all-cause mortality in older adults: NHANES 2003--2006,''
+\emph{J. Gerontol. A}, vol.~75, no.~9, pp.~1779--1785, 2020.
+\bibitem{lam2021} B.~Lam \emph{et al.}, ``Using wearable activity trackers to predict type 2 diabetes: machine
+learning-based cross-sectional study of the UK Biobank accelerometer cohort,'' \emph{JMIR Diabetes}, vol.~6, no.~1,
+e23364, 2021.
+\bibitem{ballinger2018} B.~Ballinger \emph{et al.}, ``DeepHeart: semi-supervised sequence learning for
+cardiovascular risk prediction,'' in \emph{Proc. AAAI}, 2018.
+\bibitem{kim2022} J.~Kim \emph{et al.}, ``Prediction of metabolic and pre-metabolic syndromes using machine learning
+models with anthropometric, lifestyle, and biochemical factors from a middle-aged population in Korea,''
+\emph{BMC Public Health}, vol.~22, 664, 2022.
+\bibitem{li2024} Z.~Li, W.~Wu, and H.~Kang, ``Machine learning-driven metabolic syndrome prediction: an international
+cohort validation study,'' \emph{Healthcare}, vol.~12, no.~24, 2527, 2024.
+\bibitem{kim2025} J.-K. Kim, S.~Mun, and S.~Lee, ``Detection and analysis of circadian biomarkers for metabolic
+syndrome using wearable data: cross-sectional study,'' \emph{JMIR Med. Inform.}, vol.~13, e69328, 2025.
+\bibitem{chen2016} T.~Chen and C.~Guestrin, ``XGBoost: a scalable tree boosting system,'' in \emph{Proc. ACM KDD},
+2016.
+\end{thebibliography}
+
+\clearpage
+\onecolumn
+\appendices
+\section{Detailed Results and Additional Experiments}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.49\textwidth]{f32_decision_curve.png}\hfill
+\includegraphics[width=0.49\textwidth]{f33_blood_test_triage.png}
+\caption{Left: decision curve analysis (test set). Right: the model as a triage step before a blood test; thresholds
+fixed on training data for 80/90/95\% sensitivity.}
+\label{fig:dca}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.52\textwidth]{f29_shap_beeswarm_xgboost.png}\hfill
+\includegraphics[width=0.46\textwidth]{f31_shap_one_person.png}
+\caption{Left: SHAP beeswarm for XGBoost (red = high feature value; right = higher risk). Right: one test
+participant's prediction decomposed into feature contributions (log-odds).}
+\label{fig:shap}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.49\textwidth]{f30_shap_group_importance.png}\hfill
+\includegraphics[width=0.49\textwidth]{f28_feature_set_history.png}
+\caption{Left: share of mean $|$SHAP$|$ by feature group, LR vs.\ XGBoost. Right: test AUC from Set~0 to the final
+27 features, with the rejected leakage set shaded.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\textwidth]{f20_roc_pr_curves.png}\hfill
+\includegraphics[width=0.33\textwidth]{f23_confusion_matrix_best.png}
+\caption{Left: ROC and precision--recall curves of all models (test set). Right: confusion matrix of the selected LR.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.40\textwidth]{f24_calibration.png}\hfill
+\includegraphics[width=0.29\textwidth]{f17_cross_cycle.png}\hfill
+\includegraphics[width=0.29\textwidth]{f13_group_ablation.png}
+\caption{Calibration curves, cross-cycle validation, and loss of CV AUC when each feature group is removed.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.40\textwidth]{f16_learning_curves.png}\hfill
+\includegraphics[width=0.29\textwidth]{f14_repeated_cv.png}\hfill
+\includegraphics[width=0.29\textwidth]{f19_error_analysis.png}
+\caption{Learning curves, repeated 5$\times$10 cross-validation, and error analysis by subgroup.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{f15_validation_curves.png}
+\caption{Validation curves (one hyperparameter at a time) for all nine classifiers.}
+\end{figure}
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Additional experiments (training CV unless stated).}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Experiment & Setting & Result \\ \midrule
+Cross-cycle validation (LR) & 2011--12 $\rightarrow$ 2013--14 / reverse & AUC 0.878 / 0.881 \\
+Cross-cycle validation (XGBoost) & 2011--12 $\rightarrow$ 2013--14 / reverse & AUC 0.879 / 0.875 \\
+Survey weights (LR) & unweighted vs.\ weighted test evaluation & AUC 0.892 vs.\ 0.876 \\
+Class imbalance (LR) & none / class weights / SMOTE & AUC 0.883 / 0.883 / 0.883; recall 0.761 / 0.796 / 0.793 \\
+Extra activity features (LR) & + 18 engineered / tertiles / PCA + $k$-means & CV AUC 0.880 / 0.882 / 0.882 (base 0.882) \\
+Threshold choice (LR, test) & 0.5 / F1-optimal / accuracy-optimal & acc.\ 0.808 / 0.794 / 0.812; recall 0.819 / 0.885 / 0.782 \\
+Repeated CV & 5-fold $\times$ 10, LR / XGBoost & AUC $0.881\pm0.013$ / $0.880\pm0.012$ \\
+Group ablation & remove self-rep.\ health / BP / demog.\ / watch & $-0.040$ / $-0.038$ / $-0.011$ / $-0.001$ \\
+Triage, 80\% / 90\% / 95\% target & tests saved per 100 (missed cases) & 52 (8.0) / 41 (3.5) / 33 (2.3) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

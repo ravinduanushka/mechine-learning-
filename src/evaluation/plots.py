@@ -17,8 +17,9 @@ from src.models.classifiers import SHORT
 
 COLORS = dict(zip(["Logistic Regression", "Linear Discriminant Analysis", "k-Nearest Neighbours",
                    "Support Vector Machine", "Decision Tree", "Random Forest", "Gradient Boosting",
-                   "Gaussian Naive Bayes"],
-                  ["#2a6fdb", "#7aa6f0", "#8c564b", "#9467bd", "#bcbd22", "#2ca02c", "#d62728", "#7f7f7f"]))
+                   "Gaussian Naive Bayes", "XGBoost"],
+                  ["#2a6fdb", "#7aa6f0", "#8c564b", "#9467bd", "#bcbd22", "#2ca02c", "#d62728", "#7f7f7f",
+                   "#ff7f0e"]))
 
 
 def save(fig, path: Path) -> None:

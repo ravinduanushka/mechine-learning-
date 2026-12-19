@@ -96,7 +96,7 @@ NOTEBOOKS = {
         code("show('f12_rfecv.png')"),
     ],
     "04_model_training": [
-        md("# 04 · Model training\n\nEight classifiers and a majority baseline. Each one is tuned with "
+        md("# 04 · Model training\n\nNine classifiers (eight from scikit-learn and XGBoost) and a majority baseline. Each one is tuned with "
            "`GridSearchCV` (stratified 5-fold, ROC-AUC) on the training set. Preprocessing (imputation, scaling, "
            "one-hot encoding) is fitted inside every fold. The decision threshold is the one with the best "
            "accuracy on out-of-fold training predictions; the test set is not used here."),
@@ -153,6 +153,25 @@ NOTEBOOKS = {
         code("display(pd.read_csv(TABLES / 'feature_group_importance.csv', index_col=0))\n"
              "show('f26_group_importance.png'); show('f25_permutation_importance.png')"),
         code("pd.read_csv(TABLES / 'feature_importance_lr_odds_ratios.csv', index_col=0).sort_values('odds_ratio')"),
+        md("## SHAP explanations\nSHAP splits each prediction into one contribution per feature (log-odds); the "
+           "contributions add up to the prediction. Exact explainers: linear for LR, tree for XGBoost. "
+           "In the beeswarm plot each dot is one test participant: red = high value of the feature, "
+           "right of zero = pushes the risk up."),
+        code("from src.analysis import explain\nexplain.shap_analysis().head(15)"),
+        code("display(pd.read_csv(TABLES / 'shap_group_importance.csv', index_col=0))\n"
+             "show('f29_shap_beeswarm_xgboost.png'); show('f30_shap_group_importance.png')"),
+        md("### One person explained"),
+        code("show('f31_shap_one_person.png')"),
+        md("## Decision curve analysis\nNet benefit = TP/n − FP/n · pt / (1 − pt), where pt is the risk at which a "
+           "blood test would be ordered. The model is useful where its curve is above both *test everyone* "
+           "and *test no one*."),
+        code("from src.analysis import decision_curve as dca\ndca.decision_curve()"),
+        code("show('f32_decision_curve.png')"),
+        md("## The model as a first step before a blood test\nThresholds are chosen on out-of-fold **training** "
+           "predictions so that 80 / 90 / 95% of MetS cases would still be sent for a blood test; the table shows "
+           "what happens on the test set, per 100 people."),
+        code("dca.blood_test_triage()"),
+        code("show('f33_blood_test_triage.png')"),
         md("## Error analysis: who does the model miss?"),
         code("ex.error_analysis()"),
         code("show('f19_error_analysis.png')"),

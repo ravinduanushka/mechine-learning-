@@ -29,7 +29,7 @@ from src.models.classifiers import MODEL_NAMES, MODELS, SHORT
 from src.models.pipeline import build_pipeline, cv_splitter, load_split, with_probabilities
 
 COLORS = dict(zip(MODEL_NAMES, ["#2a6fdb", "#7aa6f0", "#8c564b", "#9467bd", "#bcbd22", "#2ca02c", "#d62728",
-                                "#7f7f7f"]))
+                                "#7f7f7f", "#ff7f0e"]))
 SWEEPS = {
     "Logistic Regression": ("clf__C", [0.001, 0.01, 0.1, 1, 10, 100], True),
     "Linear Discriminant Analysis": ("clf__shrinkage", [0.0, 0.1, 0.3, 0.5, 0.7, 0.9], False),
@@ -39,6 +39,7 @@ SWEEPS = {
     "Random Forest": ("clf__min_samples_leaf", [1, 2, 5, 10, 20, 50], False),
     "Gradient Boosting": ("clf__n_estimators", [25, 50, 100, 200, 300, 500], False),
     "Gaussian Naive Bayes": ("clf__var_smoothing", [1e-9, 1e-7, 1e-5, 1e-3, 1e-1], True),
+    "XGBoost": ("clf__max_depth", [1, 2, 3, 4, 6, 8], False),
 }
 
 
@@ -65,7 +66,7 @@ def repeated_cv(n_repeats: int = 10) -> pd.DataFrame:
 
 def validation_curves() -> pd.DataFrame:
     X, _, y, _ = load_split()
-    fig, axes = plt.subplots(2, 4, figsize=(18, 8))
+    fig, axes = plt.subplots(3, 3, figsize=(16, 12))
     rows = []
     for ax, m in zip(axes.ravel(), MODEL_NAMES):
         param, values, log_x = SWEEPS[m]
@@ -87,8 +88,8 @@ def validation_curves() -> pd.DataFrame:
     return save_table(pd.DataFrame(rows).round(4), "exp_validation_curves.csv")
 
 
-def learning_curves(models=("Logistic Regression", "Random Forest", "Gradient Boosting", "k-Nearest Neighbours",
-                            "Decision Tree", "Gaussian Naive Bayes")) -> pd.DataFrame:
+def learning_curves(models=("Logistic Regression", "Random Forest", "Gradient Boosting", "XGBoost",
+                            "k-Nearest Neighbours", "Decision Tree", "Gaussian Naive Bayes")) -> pd.DataFrame:
     X, _, y, _ = load_split()
     sizes = [0.05, 0.1, 0.2, 0.4, 0.7, 1.0]
     fig, ax = plt.subplots(figsize=(8, 4.5))
