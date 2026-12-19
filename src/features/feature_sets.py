@@ -55,24 +55,30 @@ LIFESTYLE_GROUPS = {
 }
 LIFESTYLE_COLS = [c for cols in LIFESTYLE_GROUPS.values() for c in cols]
 
+# --- Set E = Set D + clinical BMI (src/features/clinical_bmi.py), added on the lecturer's advice.
+# Only BMI: waist, blood pressure and lab values define the label and are never features.
+BMI_COLS = ["clinical_bmi"]
+
 FEATURE_SETS = ["Set 0", "Set A", "Set B"]      # main experiment E1
-ALL_SETS = FEATURE_SETS + ["Set C", "Set D"]
+ALL_SETS = FEATURE_SETS + ["Set C", "Set D", "Set E"]
 
 
 def columns_for(feature_set: str) -> dict:
     """Column groups that a feature set uses."""
     spec = {"numeric": list(SET0_NUMERIC), "binary": list(SET0_BINARY),
             "categorical": list(SET0_CATEGORICAL), "hist": [], "profile": []}
-    if feature_set in ("Set A", "Set B", "Set C", "Set D"):
+    if feature_set in ("Set A", "Set B", "Set C", "Set D", "Set E"):
         spec["numeric"] += SETA_NUMERIC
-    if feature_set in ("Set B", "Set C", "Set D"):
+    if feature_set in ("Set B", "Set C", "Set D", "Set E"):
         spec["numeric"] += SETB_NUMERIC
         spec["hist"] = list(SETB_HIST)
         spec["profile"] = list(SETB_PROFILE)
     if feature_set == "Set C":
         spec["numeric"] += EXTRA_COLS
-    if feature_set == "Set D":
+    if feature_set in ("Set D", "Set E"):
         spec["numeric"] += LIFESTYLE_COLS
+    if feature_set == "Set E":
+        spec["numeric"] += BMI_COLS
     if feature_set not in ALL_SETS:
         raise KeyError(feature_set)
     return spec
