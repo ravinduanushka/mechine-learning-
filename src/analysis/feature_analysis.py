@@ -108,7 +108,7 @@ def activity_feature_test(models=("Logistic Regression", "Gradient Boosting")) -
     X = tr[FEATURES].join(act)
     y = tr[TARGET].astype(int)
     hist, prof = list(act.filter(like="hist_").columns), list(act.filter(like="profile_h").columns)
-    variants = {"Final 31 features": ([], [], []),
+    variants = {f"Final {len(FEATURES)} features": ([], [], []),
                 "+ 18 engineered activity features": (ENGINEERED, [], []),
                 "+ intensity tertiles": ([], hist, []),
                 "+ PCA scores and k-means phenotype": ([], [], prof),

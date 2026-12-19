@@ -26,7 +26,3 @@ pulse_pressure,0.8
 mean_arterial_pressure,0.8
 on_bp_medication,0.0
 bp_high_or_treated,0.0
-waist_cm,0.0
-waist_to_height,0.1
-on_cholesterol_medication,0.0
-on_diabetes_medication,0.0

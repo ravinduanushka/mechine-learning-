@@ -1,9 +1,9 @@
 model,roc_auc_mean,roc_auc_sd,accuracy_0.5_mean,accuracy_0.5_sd
-Gradient Boosting,0.9342,0.0085,0.8515,0.0118
-Logistic Regression,0.9326,0.009,0.8571,0.0128
-Random Forest,0.9322,0.009,0.8518,0.0129
-Support Vector Machine,0.932,0.0093,0.8545,0.0135
-Linear Discriminant Analysis,0.9305,0.009,0.8535,0.0125
-Decision Tree,0.9202,0.011,0.8415,0.0149
-k-Nearest Neighbours,0.9196,0.0101,0.8279,0.0122
-Gaussian Naive Bayes,0.9101,0.0115,0.8217,0.0142
+Logistic Regression,0.8814,0.0127,0.7992,0.0141
+Linear Discriminant Analysis,0.8812,0.0123,0.7965,0.015
+Support Vector Machine,0.8798,0.0122,0.7962,0.0139
+Random Forest,0.8774,0.012,0.7942,0.0136
+Gradient Boosting,0.8763,0.0118,0.7928,0.0125
+k-Nearest Neighbours,0.8706,0.0136,0.7886,0.0165
+Decision Tree,0.8528,0.0127,0.7709,0.0172
+Gaussian Naive Bayes,0.8523,0.0154,0.7444,0.0734

@@ -21,8 +21,10 @@ N_SPLITS = 5
 TARGET = "metabolic_syndrome_target"
 SPLIT = "split"
 
-# The 31 model inputs, grouped as in the README. Chosen by backward / forward group
+# The 27 model inputs, grouped as in the README. Chosen by backward / forward group
 # selection on training-set cross-validation only (the test set was not used).
+# Waist and cholesterol / diabetes medication are left out: they are label criteria themselves.
+# Blood pressure stays in; it is one of the five label criteria (see README, Limitation).
 FEATURE_GROUPS = {
     "Demographics": ["age", "female", "race", "education", "income_poverty_ratio"],
     "Smoking": ["smoking_status"],
@@ -34,8 +36,6 @@ FEATURE_GROUPS = {
     "Self-reported health and weight": ["self_rated_health", "thinks_overweight", "self_reported_bmi"],
     "Blood pressure": ["systolic_bp", "diastolic_bp", "pulse_pressure", "mean_arterial_pressure",
                        "on_bp_medication", "bp_high_or_treated"],
-    "Waist": ["waist_cm", "waist_to_height"],
-    "Medication": ["on_cholesterol_medication", "on_diabetes_medication"],
 }
 CATEGORICAL = ["race", "education", "smoking_status"]
 FEATURES = [c for cols in FEATURE_GROUPS.values() for c in cols]

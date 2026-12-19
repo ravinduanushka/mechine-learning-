@@ -26,7 +26,7 @@ NOTEBOOKS = {
            "subsample. **Label:** harmonised MetS = 3 or more of 5 criteria (waist, triglycerides, HDL, blood "
            "pressure, fasting glucose; people on treatment count as meeting the criterion)."),
         SETUP,
-        md("## 1. Build the dataset\n`data_stage.run()` selects the cohort, computes the label, builds the 31 "
+        md("## 1. Build the dataset\n`data_stage.run()` selects the cohort, computes the label, builds the 27 "
            "features and makes a stratified 80 / 20 train-test split (seed 42)."),
         code("from src.pipeline import data_stage\ndata = data_stage.run()\ndata.head()"),
         md("## 2. Cohort selection (attrition)"),
@@ -71,7 +71,7 @@ NOTEBOOKS = {
     "03_feature_engineering_selection": [
         md("# 03 · Feature engineering and feature selection\n\n"
            "* **Feature engineering:** blood-pressure summaries (mean of up to 4 readings, pulse pressure, mean "
-           "arterial pressure, high-or-treated flag), waist-to-height ratio, self-reported BMI, diet nutrients per "
+           "arterial pressure, high-or-treated flag), resting pulse, self-reported BMI, diet nutrients per "
            "1000 kcal, and wrist-accelerometer summaries.\n"
            "* **Unsupervised learning:** PCA and k-means on the 24-hour activity profile.\n"
            "* **Feature selection:** correlation filter, mutual information, L1 (lasso) and recursive feature "
@@ -156,10 +156,19 @@ NOTEBOOKS = {
         md("## Error analysis: who does the model miss?"),
         code("ex.error_analysis()"),
         code("show('f19_error_analysis.png')"),
-        md("## Limitation\nWaist, blood pressure (reading or medication), cholesterol medication and diabetes "
-           "medication are part of the label definition, so the model partly re-reads label components. This is "
-           "why accuracy reaches about 86% and why the medication, waist and blood-pressure groups dominate the "
-           "importance plots. Without them the best model reached about 79% accuracy."),
+        md("## From Set 0 to the final feature set\nTest ROC-AUC of logistic regression and gradient boosting for "
+           "every feature set we tried. Earlier rows are results of the earlier project versions (kept in "
+           "`feature_set_history_earlier.csv`); the final row is this run. The last row (waist and cholesterol / "
+           "diabetes medication added) reached about 86% accuracy but was not used, because those features are "
+           "label criteria themselves."),
+        code("ex.feature_set_history()"),
+        code("show('f28_feature_set_history.png')"),
+        md("## Limitation\nBlood pressure (the readings, BP medication and the high-or-treated flag) is one of the "
+           "five label criteria, so part of the gain over the questionnaire-only model (about 79% accuracy) comes "
+           "from the label itself. Waist, triglycerides, HDL, glucose and their medicines are not used. Of the "
+           "wrist-watch features, only total activity, wear time and resting pulse added to training CV ROC-AUC; "
+           "the engineered activity features, tertiles and PCA / k-means phenotypes repeat the same signal "
+           "(notebook 05, E2)."),
     ],
 }
 

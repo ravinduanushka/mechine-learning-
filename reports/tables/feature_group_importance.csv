@@ -1,11 +1,9 @@
 ,auc_drop,share_%
-Medication,0.1339,43.9885
-Waist,0.1193,39.1923
-Blood pressure,0.0477,15.672
-Resting pulse,0.002,0.6662
-Demographics,0.0008,0.2705
-Wrist accelerometer,0.0005,0.1667
-Family history,0.0001,0.0235
-Self-reported health and weight,0.0001,0.0172
-Smoking,0.0,0.003
-Diet (24-h recall),-0.0005,0.0
+Blood pressure,0.1173,41.9763
+Self-reported health and weight,0.0995,35.6126
+Demographics,0.0487,17.4183
+Wrist accelerometer,0.0067,2.4129
+Resting pulse,0.005,1.7797
+Smoking,0.0017,0.5919
+Family history,0.0006,0.2082
+Diet (24-h recall),-0.001,0.0

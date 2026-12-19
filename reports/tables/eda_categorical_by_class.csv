@@ -29,10 +29,6 @@ on_bp_medication,0.0,2117,29.6174,0.0
 on_bp_medication,1.0,843,82.4437,0.0
 bp_high_or_treated,0.0,1632,21.201,0.0
 bp_high_or_treated,1.0,1328,73.494,0.0
-on_cholesterol_medication,0.0,2352,31.3776,0.0
-on_cholesterol_medication,1.0,608,96.0526,0.0
-on_diabetes_medication,0.0,2639,38.8405,0.0
-on_diabetes_medication,1.0,321,92.5234,0.0
 self_rated_health,-1.0,168,30.3571,0.0
 self_rated_health,1.0,271,21.0332,0.0
 self_rated_health,2.0,783,35.7599,0.0

@@ -21,7 +21,7 @@ def data():
 def test_dataset_shape_and_columns(data):
     assert len(data) == 3701
     assert list(data.columns) == [SPLIT, TARGET, "survey_cycle", "WTSAF2YR"] + FEATURES
-    assert len(FEATURES) == 31
+    assert len(FEATURES) == 27
     assert data.index.is_unique
 
 
@@ -34,6 +34,11 @@ def test_split_is_stratified_and_disjoint(data):
 
 def test_lab_values_are_not_features():
     for c in ["LBXTR", "LBDHDD", "LBXGLU", "criteria_sum", "c_trig", "c_hdl", "c_glu", "c_bp", "c_waist"]:
+        assert c not in FEATURES
+
+
+def test_waist_and_other_medicines_are_not_features():
+    for c in ["waist_cm", "waist_to_height", "on_cholesterol_medication", "on_diabetes_medication"]:
         assert c not in FEATURES
 
 

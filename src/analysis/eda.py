@@ -67,7 +67,7 @@ def numeric_by_class() -> pd.DataFrame:
                      "effect_rank_biserial": 2 * u.statistic / (len(a) * len(b)) - 1,
                      "p_bonferroni": min(1.0, u.pvalue * len(NUMERIC))})
     t = pd.DataFrame(rows).sort_values("effect_rank_biserial", key=np.abs, ascending=False)
-    show = ["age", "waist_cm", "self_reported_bmi", "systolic_bp", "resting_pulse", "total_mims",
+    show = ["age", "diastolic_bp", "self_reported_bmi", "systolic_bp", "resting_pulse", "total_mims",
             "sleep_wear_min", "diet_sugar_pct"]
     fig, axes = plt.subplots(2, 4, figsize=(15, 7))
     for ax, c in zip(axes.ravel(), show):
@@ -84,8 +84,7 @@ def numeric_by_class() -> pd.DataFrame:
 def binary_and_categorical_by_class() -> pd.DataFrame:
     d = train_rows()
     cols = CATEGORICAL + ["female", "family_diabetes", "family_early_heart", "thinks_overweight", "on_bp_medication",
-                          "bp_high_or_treated", "on_cholesterol_medication", "on_diabetes_medication",
-                          "self_rated_health"]
+                          "bp_high_or_treated", "self_rated_health"]
     rows = []
     for c in cols:
         tab = pd.crosstab(d[c].fillna(-1), d[TARGET])
@@ -94,8 +93,8 @@ def binary_and_categorical_by_class() -> pd.DataFrame:
             rows.append({"feature": c, "level": level, "n": int(r.sum()), "MetS_%": r[1] / r.sum() * 100,
                          "chi2_p": p})
     t = pd.DataFrame(rows).round(4)
-    meds = t[t.feature.isin(["on_bp_medication", "on_cholesterol_medication", "on_diabetes_medication",
-                             "bp_high_or_treated", "family_diabetes", "thinks_overweight"]) & (t.level == 1)]
+    meds = t[t.feature.isin(["on_bp_medication", "bp_high_or_treated", "family_diabetes", "family_early_heart",
+                             "thinks_overweight"]) & (t.level == 1)]
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.barh(meds.feature, meds["MetS_%"], color=ORANGE)
     ax.axvline(d[TARGET].mean() * 100, color="k", ls="--", lw=1, label="overall prevalence")

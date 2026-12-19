@@ -13,8 +13,7 @@ from src.config import CATEGORICAL, FEATURES, NUMERIC, SPLIT
 from src.models.pipeline import cv_splitter, load_split
 
 BINARY = [c for c in NUMERIC if c in ("female", "family_diabetes", "family_early_heart", "thinks_overweight",
-                                      "on_bp_medication", "bp_high_or_treated", "on_cholesterol_medication",
-                                      "on_diabetes_medication", "self_rated_health")]
+                                      "on_bp_medication", "bp_high_or_treated", "self_rated_health")]
 CONTINUOUS = [c for c in NUMERIC if c not in BINARY]
 
 

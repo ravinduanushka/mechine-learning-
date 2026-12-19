@@ -201,10 +201,9 @@ def error_analysis(model: str | None = None) -> pd.DataFrame:
     t["y_pred"] = (t.y_proba >= tau).astype(int)
     t["age_group"] = pd.cut(t.age, [19, 39, 59, 120], labels=["20-39", "40-59", "60+"]).astype(str)
     t["sex"] = t.female.map({0: "male", 1: "female"})
-    t["on_any_medication"] = ((t.on_bp_medication + t.on_cholesterol_medication + t.on_diabetes_medication) > 0
-                              ).map({True: "on medication", False: "no medication"})
+    t["on_bp_medication"] = t.on_bp_medication.map({1: "on BP medication", 0: "no BP medication"})
     rows = []
-    for by in ["age_group", "sex", "race", "on_any_medication"]:
+    for by in ["age_group", "sex", "race", "on_bp_medication"]:
         for level, s in t.groupby(by):
             pos, neg = s[s.y_true == 1], s[s.y_true == 0]
             rows.append({"group": by, "level": level, "n": len(s), "n_mets": len(pos),
@@ -212,7 +211,7 @@ def error_analysis(model: str | None = None) -> pd.DataFrame:
                          "false_alarm_rate": (neg.y_pred == 1).mean() if len(neg) else np.nan})
     g = pd.DataFrame(rows)
     fig, axes = plt.subplots(1, 2, figsize=(13, 4))
-    sub = g[g.group.isin(["age_group", "sex", "on_any_medication"])]
+    sub = g[g.group.isin(["age_group", "sex", "on_bp_medication"])]
     axes[0].bar(sub.level, sub.miss_rate * 100, color=ORANGE)
     axes[0].set(ylabel="% of MetS cases missed", title=f"Miss rate by group ({SHORT[model]}, test set)")
     axes[0].tick_params(axis="x", rotation=20)
@@ -223,3 +222,33 @@ def error_analysis(model: str | None = None) -> pd.DataFrame:
     axes[1].legend()
     save_fig(fig, "f19_error_analysis.png")
     return save_table(g.round(4), "exp_error_analysis.csv")
+
+
+def feature_set_history() -> pd.DataFrame:
+    """How ROC-AUC grew from Set 0 to the final 27 features (LR and GB, training CV and test).
+
+    Earlier rows come from reports/tables/feature_set_history_earlier.csv (results of the earlier
+    project versions, kept as a record); the final row is read from this run.
+    """
+    from src.config import TABLES
+    earlier = pd.read_csv(TABLES / "feature_set_history_earlier.csv")
+    cv = pd.read_parquet(PROCESSED / "cv_results.parquet").set_index("model")
+    test = pd.read_parquet(PROCESSED / "test_predictions.parquet")
+    auc = test.groupby("model").apply(lambda g: roc_auc_score(g.y_true, g.y_proba))
+    final = {"step": f"Final {len(FEATURES)} features", "description": "watch + questionnaire + blood pressure",
+             "lr_cv_auc": cv.loc["Logistic Regression", "cv_roc_auc"], "lr_test_auc": auc["Logistic Regression"],
+             "gb_cv_auc": cv.loc["Gradient Boosting", "cv_roc_auc"], "gb_test_auc": auc["Gradient Boosting"],
+             "source": "this run"}
+    t = pd.concat([earlier.iloc[:-1], pd.DataFrame([final]), earlier.iloc[-1:]], ignore_index=True)
+    fig, ax = plt.subplots(figsize=(11, 4.2))
+    x = np.arange(len(t))
+    ax.bar(x - 0.2, t.lr_test_auc, 0.38, color=BLUE, label="Logistic Regression")
+    ax.bar(x + 0.2, t.gb_test_auc, 0.38, color=ORANGE, label="Gradient Boosting")
+    final_i = len(t) - 2
+    ax.axvspan(final_i - 0.5, final_i + 0.5, color="#2ca02c", alpha=0.12, label="final model")
+    ax.axvspan(len(t) - 1.5, len(t) - 0.5, color=GREY, alpha=0.15, label="not used (label leakage)")
+    ax.set_xticks(x, t.step, rotation=20, ha="right", fontsize=8)
+    ax.set(ylim=(0.7, 0.96), ylabel="Test ROC-AUC", title="From demographics to the final feature set")
+    ax.legend(fontsize=8, loc="upper left")
+    save_fig(fig, "f28_feature_set_history.png")
+    return save_table(t.round(4), "feature_set_history.csv")

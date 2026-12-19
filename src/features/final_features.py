@@ -37,7 +37,7 @@ def _yes(s: pd.Series, codes=(1,)) -> pd.Series:
 
 def blood_pressure() -> pd.DataFrame:
     bp = read_file("BPX", ["BPXPLS"] + [f"BPXSY{i}" for i in range(1, 5)] + [f"BPXDI{i}" for i in range(1, 5)])
-    q = read_file("BPQ", ["BPQ050A", "BPQ100D"])
+    q = read_file("BPQ", ["BPQ050A"])
     sbp = bp.filter(like="BPXSY").mean(axis=1)
     dbp = bp.filter(like="BPXDI").replace(0, np.nan).mean(axis=1)   # 0 = not measurable
     on_bp = _yes(q["BPQ050A"]).reindex(bp.index).fillna(0)
@@ -49,18 +49,7 @@ def blood_pressure() -> pd.DataFrame:
         "mean_arterial_pressure": dbp + (sbp - dbp) / 3,
         "on_bp_medication": on_bp,
         "bp_high_or_treated": (((sbp >= 130) | (dbp >= 85)) | (on_bp == 1)).astype(float),
-        "on_cholesterol_medication": _yes(q["BPQ100D"]).reindex(bp.index).fillna(0),
     })
-
-
-def diabetes_medication() -> pd.DataFrame:
-    q = read_file("DIQ", ["DIQ050", "DIQ070"])
-    return pd.DataFrame({"on_diabetes_medication": ((q["DIQ050"] == 1) | (q["DIQ070"] == 1)).astype(float)})
-
-
-def waist() -> pd.DataFrame:
-    b = read_file("BMX", ["BMXWAIST", "BMXHT"])
-    return pd.DataFrame({"waist_cm": b["BMXWAIST"], "waist_to_height": b["BMXWAIST"] / b["BMXHT"]})
 
 
 def self_reported() -> pd.DataFrame:
@@ -98,8 +87,7 @@ def diet() -> pd.DataFrame:
 
 def build(ids: pd.Index) -> pd.DataFrame:
     """All questionnaire / examination features for the cohort `ids`."""
-    parts = [blood_pressure(), diabetes_medication(), waist(), self_reported(), family_history(), diet()]
+    parts = [blood_pressure(), self_reported(), family_history(), diet()]
     out = pd.concat([p.reindex(ids) for p in parts], axis=1)
-    for c in ["on_bp_medication", "on_cholesterol_medication", "on_diabetes_medication"]:
-        out[c] = out[c].fillna(0)
+    out["on_bp_medication"] = out["on_bp_medication"].fillna(0)
     return out

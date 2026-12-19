@@ -2,7 +2,8 @@
 
 EC5203 group project (Team CYLIX, Group 14, University of Ruhuna).
 
-This branch keeps **one feature set** (31 features): the one with the highest accuracy we found. Every
+This branch keeps **one feature set** (27 features): wrist-watch activity and resting pulse, questionnaire
+answers and blood pressure, chosen on training data only. Every
 notebook, figure and table is built for that one set. Earlier feature sets (Set 0 / A / B / C / D), their
 experiments and notebooks have been removed; they are still on `main`.
 
@@ -10,27 +11,28 @@ experiments and notebooks have been removed; they are still on `main`.
 
 | | Value |
 |---|---|
-| Best model (chosen by training CV ROC-AUC) | **Gradient Boosting** |
-| Test accuracy | **85.6%** |
-| Test ROC-AUC | **0.944** (95% CI 0.928–0.959) |
-| Precision / Recall / F1 | 0.884 / 0.779 / 0.828 |
+| Best model (chosen by training CV ROC-AUC) | **Logistic Regression** |
+| Test accuracy | **81.2%** |
+| Test ROC-AUC | **0.892** (95% CI 0.869–0.915) |
+| Precision / Recall / F1 | 0.794 / 0.782 / 0.788 |
 | Majority-class baseline accuracy | 55.3% |
 
 All eight models, on the same 741 test participants:
 
 | Model | CV ROC-AUC | Test ROC-AUC | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|
-| Gradient Boosting | 0.935 | 0.944 | 0.856 | 0.884 | 0.779 | 0.828 |
-| Random Forest | 0.933 | 0.939 | 0.850 | 0.840 | 0.822 | 0.831 |
-| Logistic Regression | 0.933 | 0.939 | 0.857 | 0.857 | 0.816 | 0.836 |
-| Support Vector Machine | 0.932 | 0.938 | 0.852 | 0.862 | 0.795 | 0.827 |
-| Linear Discriminant Analysis | 0.931 | 0.936 | 0.854 | 0.891 | 0.767 | 0.825 |
-| Decision Tree | 0.922 | 0.932 | 0.858 | 0.840 | 0.843 | 0.842 |
-| k-Nearest Neighbours | 0.919 | 0.924 | 0.841 | 0.820 | 0.825 | 0.822 |
-| Gaussian Naive Bayes | 0.911 | 0.920 | 0.833 | 0.798 | 0.837 | 0.817 |
+| Logistic Regression | 0.883 | 0.892 | 0.812 | 0.794 | 0.782 | 0.788 |
+| Linear Discriminant Analysis | 0.883 | 0.888 | 0.803 | 0.807 | 0.734 | 0.769 |
+| Support Vector Machine | 0.882 | 0.891 | 0.800 | 0.780 | 0.770 | 0.775 |
+| Random Forest | 0.879 | 0.889 | 0.798 | 0.791 | 0.743 | 0.766 |
+| Gradient Boosting | 0.878 | 0.894 | 0.804 | 0.777 | 0.789 | 0.783 |
+| k-Nearest Neighbours | 0.871 | 0.879 | 0.798 | 0.758 | 0.804 | 0.780 |
+| Decision Tree | 0.858 | 0.864 | 0.795 | 0.769 | 0.773 | 0.771 |
+| Gaussian Naive Bayes | 0.853 | 0.860 | 0.768 | 0.756 | 0.710 | 0.732 |
 
 Each threshold is chosen for accuracy on out-of-fold **training** predictions; the test set is used once.
-DeLong tests: Gradient Boosting's test ROC-AUC does not differ significantly from LR, LDA or SVM (p > 0.05).
+DeLong tests: Logistic Regression's test ROC-AUC does not differ significantly from LDA, SVM, RF or GB
+(p > 0.2); it is better than k-NN (p = 0.03), the decision tree and naive Bayes (p < 0.001).
 Full tables are in `reports/tables/`.
 
 ## Data
@@ -47,7 +49,7 @@ Full tables are in `reports/tables/`.
   - fasting glucose ≥ 100 mg/dL, or on diabetes medication.
 - **Prevalence:** 44.7%.
 
-## Features (31)
+## Features (27)
 
 | Group | Features | Source |
 |---|---|---|
@@ -59,8 +61,6 @@ Full tables are in `reports/tables/`.
 | Diet (24-h recall) | diet_kcal, fiber, sodium (per 1000 kcal), sugar %, protein %, saturated fat % | DR1TOT |
 | Self-reported health and weight | self_rated_health, thinks_overweight, self_reported_bmi | HSQ, WHQ |
 | Blood pressure | systolic_bp, diastolic_bp, pulse_pressure, mean_arterial_pressure, on_bp_medication, bp_high_or_treated | BPX, BPQ |
-| Waist | waist_cm, waist_to_height | BMX |
-| Medication | on_cholesterol_medication, on_diabetes_medication | BPQ, DIQ |
 
 **How the features were chosen:**
 
@@ -71,23 +71,43 @@ Full tables are in `reports/tables/`.
 
 The test set took no part in this.
 
-**What drives the model** (test ROC-AUC lost when a group is shuffled, Gradient Boosting):
+**What drives the model** (test ROC-AUC lost when a group is shuffled, Logistic Regression):
 
 | Group | Share |
 |---|---|
-| Medication | 44% |
-| Waist | 39% |
-| Blood pressure | 16% |
-| All other groups | under 1% each |
+| Blood pressure | 42% |
+| Self-reported health and weight (self-rated health, thinks overweight, BMI) | 36% |
+| Demographics | 17% |
+| Wrist accelerometer | 2.4% |
+| Resting pulse | 1.8% |
+| Smoking, family history, diet | under 1% each |
+
+### From Set 0 to the final feature set
+
+Test ROC-AUC for every feature set we tried (`reports/tables/feature_set_history.csv`, figure `f28`).
+Earlier rows are results of the earlier project versions; the final row is this run.
+
+| Feature set | LR | GB |
+|---|---|---|
+| Set 0: demographics and smoking | 0.777 | 0.781 |
+| Set A: + basic watch activity | 0.802 | 0.803 |
+| Set B: + engineered watch features, tertiles, PCA + k-means | 0.814 | 0.809 |
+| Set C: Set B + 13 more watch features | 0.816 | 0.814 |
+| Set D: Set B + family history, alcohol, diet | 0.814 | 0.812 |
+| Set D + clinical BMI (lecturer's advice) | 0.865 | 0.877 |
+| Set D + questionnaire and self-reported BMI (no BP) | 0.862 | 0.865 |
+| **Final 27 features** | **0.892** | **0.894** |
+| Not used: + waist, cholesterol and diabetes medication (31) | 0.939 | 0.944 |
+
+The 31-feature version reached 86% accuracy, but waist and those medicines are label criteria, so it was not used.
 
 ### Important limitation
 
-Waist, blood pressure (reading or medication), cholesterol medication and diabetes medication are part of the
-label definition: people on treatment count as meeting a criterion. These features therefore give the model
-direct information about up to four of the five criteria, and they are why accuracy reaches about 86%.
-Without them, the best leakage-free model in our tests reached about 79% (ROC-AUC 0.86).
-The model also mostly identifies people who are already measured or treated, not undiagnosed people.
-The wrist accelerometer adds little once these features are present.
+Blood pressure (the readings, BP medication and the high-or-treated flag) is one of the five label criteria:
+people on BP medication count as meeting it. Part of the gain over the questionnaire-only model (about 79%
+accuracy, ROC-AUC 0.86) therefore comes from the label itself. Waist, triglycerides, HDL, glucose and their
+medicines are not used. Of the wrist-watch features, only total activity, wear time and resting pulse added to
+training CV ROC-AUC; the engineered activity features, tertiles and PCA / k-means phenotypes repeat the same signal.
 
 ## Notebooks
 
@@ -106,20 +126,20 @@ Run them in order. Each one saves its tables to `reports/tables/` and its figure
 
 | Experiment | Result |
 |---|---|
-| Repeated CV (5 × 10) | GB 0.934, LR 0.933, RF 0.932, SVM 0.932, LDA 0.931, DT 0.920, kNN 0.920, GNB 0.910 |
-| Group ablation (LR) | Removing medication costs 0.042 CV AUC, blood pressure 0.020, waist 0.008, every other group < 0.002 |
-| Extra accelerometer features | Tertiles, PCA + k-means and 18 engineered activity features change CV AUC by < 0.001 |
-| Class imbalance | Class weights / SMOTE raise recall slightly; ROC-AUC unchanged |
-| Outlier capping | No change (LR 0.933 → 0.933, GB 0.935 → 0.935) |
-| Survey weights | Test ROC-AUC changes by < 0.005 |
-| Cross-cycle | Train on one cycle, test on the other: ROC-AUC 0.91–0.94, close to the main result |
+| Repeated CV (5 × 10) | LR 0.881, LDA 0.881, SVM 0.880, RF 0.877, GB 0.876, kNN 0.871, DT 0.853, GNB 0.852 |
+| Group ablation (LR) | Removing self-reported health and weight costs 0.040 CV AUC, blood pressure 0.038, demographics 0.011, resting pulse 0.002, watch activity 0.001 |
+| Extra accelerometer features | Tertiles, PCA + k-means and 18 engineered activity features change CV AUC by < 0.002 |
+| Class imbalance | Class weights / SMOTE raise recall by about 0.03; ROC-AUC unchanged |
+| Outlier capping | No change (LR 0.883 → 0.883, GB 0.878 → 0.879) |
+| Survey weights | Weighted training changes test ROC-AUC by < 0.005 (GNB −0.03); survey-weighted evaluation is about 0.015 lower |
+| Cross-cycle | Train on one cycle, test on the other: ROC-AUC 0.85–0.88, close to the main result |
 
 ## Project layout
 
 ```
 data/raw/nhanes/         NHANES XPT files (downloaded from the CDC if missing)
 data/processed/          minute streams (input), final_dataset.parquet, predictions
-src/config.py            paths, constants and the 31 features
+src/config.py            paths, constants and the 27 features
 src/data/                cohort selection and the metabolic-syndrome label
 src/features/            accelerometer, questionnaire and examination features; transformers; selectors
 src/models/              the eight classifiers + grids, leakage-safe pipeline
@@ -127,7 +147,7 @@ src/evaluation/          metrics, bootstrap CIs, DeLong test, evaluation figures
 src/analysis/            data quality, EDA, feature analysis, experiments (used by the notebooks)
 src/pipeline/            data_stage -> train_stage -> evaluate_stage; make_notebooks runs notebooks 01-06
 notebooks/               01-06 (see above)
-reports/tables, reports/figures   outputs (f01-f27)
+reports/tables, reports/figures   outputs (f01-f28)
 tests/                   checks on the dataset, split and pipeline
 ```
 

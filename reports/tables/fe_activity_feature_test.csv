@@ -1,11 +1,11 @@
 model,features,cv_roc_auc,cv_std
-Logistic Regression,Final 31 features,0.9326,0.0102
-Logistic Regression,+ 18 engineered activity features,0.9324,0.0108
-Logistic Regression,+ intensity tertiles,0.9333,0.0102
-Logistic Regression,+ PCA scores and k-means phenotype,0.9328,0.0104
-Logistic Regression,+ all of the above,0.9328,0.0107
-Gradient Boosting,Final 31 features,0.9346,0.0081
-Gradient Boosting,+ 18 engineered activity features,0.9347,0.0082
-Gradient Boosting,+ intensity tertiles,0.9343,0.0079
-Gradient Boosting,+ PCA scores and k-means phenotype,0.9349,0.0082
-Gradient Boosting,+ all of the above,0.9348,0.0078
+Logistic Regression,Final 27 features,0.8816,0.0137
+Logistic Regression,+ 18 engineered activity features,0.8802,0.0142
+Logistic Regression,+ intensity tertiles,0.8817,0.0139
+Logistic Regression,+ PCA scores and k-means phenotype,0.882,0.0138
+Logistic Regression,+ all of the above,0.8801,0.0142
+Gradient Boosting,Final 27 features,0.8772,0.0109
+Gradient Boosting,+ 18 engineered activity features,0.8763,0.0116
+Gradient Boosting,+ intensity tertiles,0.8769,0.0109
+Gradient Boosting,+ PCA scores and k-means phenotype,0.8764,0.0109
+Gradient Boosting,+ all of the above,0.876,0.0115
