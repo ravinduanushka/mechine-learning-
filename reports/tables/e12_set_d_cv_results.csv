@@ -1,0 +1,9 @@
+feature_set,model,cv_roc_auc_mean,cv_roc_auc_std,best_params,tuning_seconds
+Set D,Logistic Regression,0.7747,0.0113,"{'C': 0.1, 'l1_ratio': 0.5}",27.3
+Set D,Linear Discriminant Analysis,0.7754,0.0097,{'shrinkage': 'auto'},1.9
+Set D,k-Nearest Neighbours,0.7432,0.0087,"{'n_neighbors': 51, 'p': 2, 'weights': 'distance'}",5.9
+Set D,Support Vector Machine,0.7751,0.013,"{'C': 10, 'gamma': 0.001, 'kernel': 'rbf'}",10.6
+Set D,Decision Tree,0.7251,0.0163,"{'criterion': 'entropy', 'max_depth': 3, 'min_samples_leaf': 5}",10.0
+Set D,Random Forest,0.7595,0.0128,"{'max_depth': 8, 'max_features': 0.3, 'min_samples_leaf': 10}",78.3
+Set D,Gradient Boosting,0.7628,0.0094,"{'learning_rate': 0.05, 'max_depth': 2, 'n_estimators': 100, 'subsample': 0.7}",71.0
+Set D,Gaussian Naive Bayes,0.7111,0.0182,{'var_smoothing': 1e-05},1.6
