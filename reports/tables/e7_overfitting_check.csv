@@ -1,0 +1,9 @@
+model,train_auc,cv_auc,cv_std,gap,test_auc,verdict
+Gaussian Naive Bayes,0.7098,0.7028,0.0172,0.007,0.7535,good fit
+Logistic Regression,0.7789,0.7653,0.0146,0.0136,0.8136,good fit
+Linear Discriminant Analysis,0.7819,0.7659,0.0137,0.016,0.8106,good fit
+Support Vector Machine,0.7819,0.7647,0.0141,0.0172,0.8093,good fit
+Decision Tree,0.773,0.7334,0.014,0.0397,0.7596,mild overfitting
+Gradient Boosting,0.8058,0.7534,0.0128,0.0524,0.8092,mild overfitting
+Random Forest,0.945,0.7515,0.0136,0.1935,0.8109,strong overfitting
+k-Nearest Neighbours,1.0,0.7301,0.0133,0.2699,0.7838,strong overfitting

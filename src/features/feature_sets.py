@@ -37,20 +37,43 @@ SETB_NUMERIC = [c for cols in ENGINEERED_GROUPS.values() for c in cols]
 SETB_HIST = HIST_COLS          # -> min_low/moderate/high_intensity (training tertiles)
 SETB_PROFILE = PROFILE_COLS    # -> PC1-PC3 + k-means phenotype
 
-FEATURE_SETS = ["Set 0", "Set A", "Set B"]
+# --- Set C adds the new features of src/features/extra_features.py
+EXTRA_GROUPS = {
+    "Sustained effort": ["peak_10min_mims", "peak_60min_mims", "longest_active_bout_min", "best_day_peak_1min"],
+    "Time of day": ["morning_share", "evening_share", "night_share"],
+    "Sleep and rest": ["l5_mims", "sleep_wakeups_per_hour", "sleep_min_sd"],
+    "Age interactions": ["age_squared", "age_x_female", "age_x_peak_1min"],
+}
+EXTRA_COLS = [c for cols in EXTRA_GROUPS.values() for c in cols]
+
+# --- Set D = Set B + questionnaire answers of src/features/lifestyle_features.py
+LIFESTYLE_GROUPS = {
+    "Family history": ["family_diabetes", "family_early_heart"],
+    "Alcohol": ["current_drinker", "drinks_per_drinking_day", "log_drinks_per_week"],
+    "Diet": ["diet_kcal", "diet_fiber_per_1000kcal", "diet_sodium_per_1000kcal", "diet_sugar_pct",
+             "diet_protein_pct", "diet_satfat_pct"],
+}
+LIFESTYLE_COLS = [c for cols in LIFESTYLE_GROUPS.values() for c in cols]
+
+FEATURE_SETS = ["Set 0", "Set A", "Set B"]      # main experiment E1
+ALL_SETS = FEATURE_SETS + ["Set C", "Set D"]
 
 
 def columns_for(feature_set: str) -> dict:
     """Column groups that a feature set uses."""
     spec = {"numeric": list(SET0_NUMERIC), "binary": list(SET0_BINARY),
             "categorical": list(SET0_CATEGORICAL), "hist": [], "profile": []}
-    if feature_set in ("Set A", "Set B"):
+    if feature_set in ("Set A", "Set B", "Set C", "Set D"):
         spec["numeric"] += SETA_NUMERIC
-    if feature_set == "Set B":
+    if feature_set in ("Set B", "Set C", "Set D"):
         spec["numeric"] += SETB_NUMERIC
         spec["hist"] = list(SETB_HIST)
         spec["profile"] = list(SETB_PROFILE)
-    if feature_set not in FEATURE_SETS:
+    if feature_set == "Set C":
+        spec["numeric"] += EXTRA_COLS
+    if feature_set == "Set D":
+        spec["numeric"] += LIFESTYLE_COLS
+    if feature_set not in ALL_SETS:
         raise KeyError(feature_set)
     return spec
 
