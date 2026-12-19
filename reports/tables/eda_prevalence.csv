@@ -1,0 +1,7 @@
+age_group,sex,n,prevalence
+20-39,Female,495,0.204
+20-39,Male,477,0.212
+40-59,Female,540,0.448
+40-59,Male,486,0.469
+60+,Female,488,0.682
+60+,Male,474,0.669

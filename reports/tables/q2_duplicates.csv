@@ -1,0 +1,4 @@
+check,n
+same participant ID (SEQN) twice,0
+identical feature rows,0
+participant in both train and test,0

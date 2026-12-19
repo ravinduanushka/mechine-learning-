@@ -1,0 +1,16 @@
+level_0,level_1,spearman_r
+waist_cm,waist_to_height,0.925
+self_reported_bmi,waist_cm,0.871
+diastolic_bp,mean_arterial_pressure,0.87
+self_reported_bmi,waist_to_height,0.863
+systolic_bp,mean_arterial_pressure,0.783
+systolic_bp,pulse_pressure,0.746
+on_bp_medication,bp_high_or_treated,0.7
+wake_wear_min,sleep_wear_min,-0.658
+total_mims,wake_wear_min,0.654
+systolic_bp,bp_high_or_treated,0.653
+thinks_overweight,self_reported_bmi,0.644
+thinks_overweight,waist_to_height,0.613
+thinks_overweight,waist_cm,0.574
+age,bp_high_or_treated,0.5
+pulse_pressure,bp_high_or_treated,0.496

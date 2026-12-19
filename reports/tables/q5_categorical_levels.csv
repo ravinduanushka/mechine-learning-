@@ -1,0 +1,16 @@
+feature,level,n
+race,nh_white,1588
+race,nh_black,763
+race,nh_asian,447
+race,mexican_american,444
+race,other_hispanic,368
+race,other_multiracial,91
+education,some_college,1109
+education,college_grad,1007
+education,less_than_hs,816
+education,high_school,767
+education,nan,2
+smoking_status,never,2100
+smoking_status,former,872
+smoking_status,current,726
+smoking_status,unknown,3

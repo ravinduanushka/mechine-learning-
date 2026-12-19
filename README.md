@@ -2,9 +2,9 @@
 
 EC5203 group project (Team CYLIX, Group 14, University of Ruhuna).
 
-This branch keeps **one feature set** (31 features): the one with the highest accuracy we found. It also keeps
-the code that builds the data, trains the models and evaluates them. Every earlier feature set, experiment and
-notebook has been removed. They are still on `main`.
+This branch keeps **one feature set** (31 features): the one with the highest accuracy we found. Every
+notebook, figure and table is built for that one set. Earlier feature sets (Set 0 / A / B / C / D), their
+experiments and notebooks have been removed; they are still on `main`.
 
 ## Result
 
@@ -89,6 +89,31 @@ Without them, the best leakage-free model in our tests reached about 79% (ROC-AU
 The model also mostly identifies people who are already measured or treated, not undiagnosed people.
 The wrist accelerometer adds little once these features are present.
 
+## Notebooks
+
+Run them in order. Each one saves its tables to `reports/tables/` and its figures to `reports/figures/`.
+
+| Notebook | Contents | Techniques |
+|---|---|---|
+| `01_data_cohort_quality` | builds the dataset; cohort attrition; data quality | cohort selection, missing values, duplicates, IQR outliers |
+| `02_eda` | training-set exploration | class balance, prevalence by age/sex, label criteria, Mann-Whitney U, chi-squared, Spearman correlations, 24-h activity profile |
+| `03_feature_engineering_selection` | how features are built and checked | feature engineering, PCA, k-means (silhouette), correlation filter, mutual information, L1 (lasso), RFECV |
+| `04_model_training` | tuning the 8 models | GridSearchCV (stratified 5-fold), leakage-safe pipelines, out-of-fold threshold, repeated CV (5 × 10), validation curves, learning curves |
+| `05_experiments` | checks of the design choices | group ablation, extra accelerometer features (tertiles, PCA + k-means inside CV), class imbalance (class weights, SMOTE), outlier capping, survey weights, cross-cycle validation |
+| `06_evaluation` | held-out test set | bootstrap 95% CIs, ROC/PR curves, confusion matrix, calibration, DeLong tests, threshold choice, permutation and group importance, LR odds ratios, error analysis |
+
+### Main experiment results
+
+| Experiment | Result |
+|---|---|
+| Repeated CV (5 × 10) | GB 0.934, LR 0.933, RF 0.932, SVM 0.932, LDA 0.931, DT 0.920, kNN 0.920, GNB 0.910 |
+| Group ablation (LR) | Removing medication costs 0.042 CV AUC, blood pressure 0.020, waist 0.008, every other group < 0.002 |
+| Extra accelerometer features | Tertiles, PCA + k-means and 18 engineered activity features change CV AUC by < 0.001 |
+| Class imbalance | Class weights / SMOTE raise recall slightly; ROC-AUC unchanged |
+| Outlier capping | No change (LR 0.933 → 0.933, GB 0.935 → 0.935) |
+| Survey weights | Test ROC-AUC changes by < 0.005 |
+| Cross-cycle | Train on one cycle, test on the other: ROC-AUC 0.91–0.94, close to the main result |
+
 ## Project layout
 
 ```
@@ -96,12 +121,13 @@ data/raw/nhanes/         NHANES XPT files (downloaded from the CDC if missing)
 data/processed/          minute streams (input), final_dataset.parquet, predictions
 src/config.py            paths, constants and the 31 features
 src/data/                cohort selection and the metabolic-syndrome label
-src/features/            wrist-accelerometer features, questionnaire / examination features
+src/features/            accelerometer, questionnaire and examination features; transformers; selectors
 src/models/              the eight classifiers + grids, leakage-safe pipeline
-src/evaluation/          metrics, bootstrap CIs, DeLong test, figures
-src/pipeline/            data_stage -> train_stage -> evaluate_stage (run_all runs all three)
-notebooks/final_model.ipynb   data, features, training and evaluation results
-reports/tables, reports/figures   outputs
+src/evaluation/          metrics, bootstrap CIs, DeLong test, evaluation figures
+src/analysis/            data quality, EDA, feature analysis, experiments (used by the notebooks)
+src/pipeline/            data_stage -> train_stage -> evaluate_stage; make_notebooks runs notebooks 01-06
+notebooks/               01-06 (see above)
+reports/tables, reports/figures   outputs (f01-f27)
 tests/                   checks on the dataset, split and pipeline
 ```
 
@@ -110,23 +136,10 @@ tests/                   checks on the dataset, split and pipeline
 ```powershell
 python -m venv venv
 venv\Scripts\pip install -r requirements.txt
-venv\Scripts\python -m src.pipeline.run_all
-venv\Scripts\python -m src.pipeline.make_notebook
+venv\Scripts\python -m src.pipeline.make_notebooks
 venv\Scripts\python -m pytest -q tests
 ```
 
-Notes:
-- Training takes about 2 minutes.
-- The first data-stage run reads the 200 MB minute streams, which takes several minutes. The result is then
-  cached in `data/interim/`.
-
-## Figures
-
-| File | Shows |
-|---|---|
-| `f01_roc_pr_curves.png` | ROC and precision-recall curves, all models |
-| `f02_test_accuracy.png`, `f03_test_roc_auc.png` | test accuracy and ROC-AUC with 95% bootstrap CIs |
-| `f04_confusion_matrix_best.png` | confusion matrix of the best model |
-| `f05_calibration.png` | calibration curves |
-| `f06_permutation_importance.png`, `f07_group_importance.png` | feature importance |
-| `f08_overfitting_check.png` | train vs CV vs test ROC-AUC |
+`make_notebooks` builds the data, trains, runs every experiment and evaluates. It takes about 30 minutes;
+the first run also reads the 200 MB minute streams. `python -m src.pipeline.run_all` runs only data →
+training → evaluation (a few minutes).

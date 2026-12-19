@@ -1,0 +1,25 @@
+model,training,test_evaluation,roc_auc,pr_auc,brier
+Logistic Regression,unweighted,unweighted,0.9392,0.9342,0.0988
+Logistic Regression,unweighted,survey-weighted,0.9351,0.9302,0.1033
+Logistic Regression,survey-weighted,unweighted,0.9344,0.9286,0.1032
+Logistic Regression,survey-weighted,survey-weighted,0.9298,0.9241,0.11
+Support Vector Machine,unweighted,unweighted,0.9376,0.9318,0.0988
+Support Vector Machine,unweighted,survey-weighted,0.9336,0.9279,0.1029
+Support Vector Machine,survey-weighted,unweighted,0.9314,0.9246,0.1038
+Support Vector Machine,survey-weighted,survey-weighted,0.9269,0.9201,0.1089
+Decision Tree,unweighted,unweighted,0.9316,0.9284,0.1033
+Decision Tree,unweighted,survey-weighted,0.9238,0.9229,0.1074
+Decision Tree,survey-weighted,unweighted,0.9289,0.9213,0.1057
+Decision Tree,survey-weighted,survey-weighted,0.9206,0.915,0.1117
+Random Forest,unweighted,unweighted,0.939,0.936,0.0989
+Random Forest,unweighted,survey-weighted,0.9292,0.9269,0.1055
+Random Forest,survey-weighted,unweighted,0.9387,0.9342,0.0991
+Random Forest,survey-weighted,survey-weighted,0.9272,0.9234,0.1069
+Gradient Boosting,unweighted,unweighted,0.944,0.9406,0.0955
+Gradient Boosting,unweighted,survey-weighted,0.9384,0.9351,0.1005
+Gradient Boosting,survey-weighted,unweighted,0.9391,0.9355,0.0981
+Gradient Boosting,survey-weighted,survey-weighted,0.9291,0.9259,0.1058
+Gaussian Naive Bayes,unweighted,unweighted,0.9198,0.9028,0.1442
+Gaussian Naive Bayes,unweighted,survey-weighted,0.9138,0.9,0.1617
+Gaussian Naive Bayes,survey-weighted,unweighted,0.903,0.8758,0.1661
+Gaussian Naive Bayes,survey-weighted,survey-weighted,0.9014,0.8791,0.1821

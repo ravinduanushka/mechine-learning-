@@ -51,6 +51,8 @@ def run(force_features: bool = False) -> pd.DataFrame:
         "education": safe["education"],
         "income_poverty_ratio": safe["income_poverty_ratio"],
         "smoking_status": safe["smoking_status"],
+        "survey_cycle": safe["survey_cycle"],
+        "WTSAF2YR": safe["WTSAF2YR"],
         TARGET: safe[TARGET].astype(int),
     }).set_index("SEQN")
     data = base.join(feats[["total_mims", "wake_wear_min", "sleep_wear_min"]], how="inner")
@@ -60,7 +62,10 @@ def run(force_features: bool = False) -> pd.DataFrame:
     train_idx, test_idx = train_test_split(data.index, test_size=TEST_SIZE, random_state=RANDOM_STATE,
                                            stratify=data[TARGET])
     data.insert(0, SPLIT, np.where(data.index.isin(train_idx), "train", "test"))
-    data = data[[SPLIT, TARGET] + FEATURES]
+    data = data[[SPLIT, TARGET, "survey_cycle", "WTSAF2YR"] + FEATURES]
+    # activity features that were tried but not selected (used in notebook 03 to show why)
+    extra = [c for c in feats.columns if c not in ("total_mims", "wake_wear_min", "sleep_wear_min")]
+    feats.loc[data.index, extra].to_parquet(PROCESSED / "activity_candidates.parquet")
 
     PROCESSED.mkdir(parents=True, exist_ok=True)
     data.to_parquet(DATASET)

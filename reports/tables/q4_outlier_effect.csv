@@ -1,0 +1,5 @@
+model,data,cv_roc_auc,cv_std
+Logistic Regression,outliers kept,0.9328,0.0078
+Logistic Regression,outliers capped (IQR),0.9325,0.008
+Gradient Boosting,outliers kept,0.9345,0.0029
+Gradient Boosting,outliers capped (IQR),0.9351,0.0036

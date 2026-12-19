@@ -97,19 +97,19 @@ def run() -> dict:
     pd.concat([grp, share], axis=1).round(4).to_csv(TABLES / "feature_group_importance.csv")
 
     # figures
-    plots.save(plots.roc_pr(test, models), FIGURES / "f01_roc_pr_curves.png")
+    plots.save(plots.roc_pr(test, models), FIGURES / "f20_roc_pr_curves.png")
     plots.save(plots.metric_bars(ci[ci.threshold_type == "accuracy-optimal"], "accuracy", "accuracy"),
-               FIGURES / "f02_test_accuracy.png")
+               FIGURES / "f21_test_accuracy.png")
     plots.save(plots.metric_bars(ci[ci.threshold_type == "accuracy-optimal"], "roc_auc", "ROC-AUC"),
-               FIGURES / "f03_test_roc_auc.png")
+               FIGURES / "f22_test_roc_auc.png")
     tau = float(cv.set_index("model").loc[best, "threshold_accuracy"])
-    plots.save(plots.confusion(y_test, p[best], tau, best), FIGURES / "f04_confusion_matrix_best.png")
-    plots.save(plots.calibration(test, models), FIGURES / "f05_calibration.png")
+    plots.save(plots.confusion(y_test, p[best], tau, best), FIGURES / "f23_confusion_matrix_best.png")
+    plots.save(plots.calibration(test, models), FIGURES / "f24_calibration.png")
     plots.save(plots.importance(perm_s, f"Permutation importance ({best}, test set)", "Drop in ROC-AUC"),
-               FIGURES / "f06_permutation_importance.png")
+               FIGURES / "f25_permutation_importance.png")
     plots.save(plots.importance(grp, f"Feature-group importance ({best})", "Drop in ROC-AUC when the group is shuffled"),
-               FIGURES / "f07_group_importance.png")
-    plots.save(plots.overfitting(cv, perf.loc[models, "Test ROC-AUC"]), FIGURES / "f08_overfitting_check.png")
+               FIGURES / "f26_group_importance.png")
+    plots.save(plots.overfitting(cv, perf.loc[models, "Test ROC-AUC"]), FIGURES / "f27_overfitting_check.png")
 
     out = {"best_model": best, "threshold": tau,
            **{k: round(float(v), 4) for k, v in perf.loc[best, ["Accuracy", "Precision", "Recall", "F1",

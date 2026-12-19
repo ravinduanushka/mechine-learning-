@@ -20,7 +20,7 @@ def data():
 
 def test_dataset_shape_and_columns(data):
     assert len(data) == 3701
-    assert list(data.columns) == [SPLIT, TARGET] + FEATURES
+    assert list(data.columns) == [SPLIT, TARGET, "survey_cycle", "WTSAF2YR"] + FEATURES
     assert len(FEATURES) == 31
     assert data.index.is_unique
 
