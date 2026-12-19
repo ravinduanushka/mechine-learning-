@@ -1,4 +1,7 @@
-"""Stage 2 (experiment E1): tune 8 classifiers on Set 0 / A / B, score the test set once.
+"""Stage 2 (experiment E1): tune 8 classifiers on Set 0 / A / B / C / D, score the test set once.
+
+    python -m src.pipeline.train_stage                   # all five sets
+    python -m src.pipeline.train_stage --sets "Set C" "Set D"   # only these; other sets kept as they are
 
 Run:  python -m src.pipeline.train_stage
 """
@@ -11,7 +14,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from src.features.feature_sets import FEATURE_SETS
+from src.features.feature_sets import ALL_SETS
 from src.models.classifiers import MODEL_NAMES, baseline_model
 from src.models.pipeline import (PROCESSED, ROOT, best_f1_threshold, load_dataset, load_split, oof_proba,
                                  tune, with_probabilities)
@@ -20,7 +23,16 @@ MODELS_DIR = ROOT / "models"
 TABLES = ROOT / "reports" / "tables"
 
 
-def run(feature_sets=FEATURE_SETS, models=MODEL_NAMES) -> pd.DataFrame:
+def _merge(new: pd.DataFrame, path, feature_sets) -> pd.DataFrame:
+    """Replace the rows of the retrained sets in an existing output, keep the other sets."""
+    if path.exists():
+        old = pd.read_parquet(path)
+        new = pd.concat([old[~old.feature_set.isin(feature_sets)], new], ignore_index=True)
+    order = {fs: i for i, fs in enumerate(ALL_SETS)}
+    return new.sort_values("feature_set", key=lambda c: c.map(order), kind="stable").reset_index(drop=True)
+
+
+def run(feature_sets=ALL_SETS, models=MODEL_NAMES) -> pd.DataFrame:
     data = load_dataset()
     summary, oof_rows, test_rows, fitted = [], [], [], {}
     for fs in feature_sets:
@@ -55,16 +67,21 @@ def run(feature_sets=FEATURE_SETS, models=MODEL_NAMES) -> pd.DataFrame:
         test_rows.append(pd.DataFrame({"SEQN": Xt.index, "feature_set": fs, "model": "Majority class",
                                        "y_true": yt.values, "y_proba": p, "y_pred": np.zeros(len(p), int)}))
 
-    summary = pd.DataFrame(summary)
+    summary = _merge(pd.DataFrame(summary), PROCESSED / "cv_results_summary.parquet", feature_sets)
     summary.to_parquet(PROCESSED / "cv_results_summary.parquet", index=False)
     TABLES.mkdir(parents=True, exist_ok=True)
     summary.to_csv(TABLES / "e1_cv_results.csv", index=False)
-    pd.concat(oof_rows, ignore_index=True).to_parquet(PROCESSED / "oof_predictions.parquet", index=False)
-    pd.concat(test_rows, ignore_index=True).to_parquet(PROCESSED / "test_predictions.parquet", index=False)
+    for rows, name in [(oof_rows, "oof_predictions"), (test_rows, "test_predictions")]:
+        _merge(pd.concat(rows, ignore_index=True), PROCESSED / f"{name}.parquet", feature_sets) \
+            .to_parquet(PROCESSED / f"{name}.parquet", index=False)
     MODELS_DIR.mkdir(exist_ok=True)
-    joblib.dump(fitted, MODELS_DIR / "tuned_pipelines.joblib")
+    path = MODELS_DIR / "tuned_pipelines.joblib"
+    joblib.dump({**(joblib.load(path) if path.exists() else {}), **fitted}, path)
     return summary
 
 
 if __name__ == "__main__":
-    run()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sets", nargs="+", default=ALL_SETS, choices=ALL_SETS)
+    run(ap.parse_args().sets)

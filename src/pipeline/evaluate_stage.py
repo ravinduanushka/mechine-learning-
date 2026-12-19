@@ -16,7 +16,7 @@ from sklearn.metrics import roc_auc_score  # noqa: E402
 from src.evaluation.bootstrap import bootstrap_indices, bootstrap_metrics  # noqa: E402
 from src.evaluation.metrics import delong_test  # noqa: E402
 from src.evaluation import plots  # noqa: E402
-from src.features.feature_sets import FEATURE_SETS  # noqa: E402
+from src.features.feature_sets import ALL_SETS as FEATURE_SETS  # noqa: E402   Set 0 / A / B / C / D / E
 from src.models.classifiers import MODEL_NAMES, SHORT  # noqa: E402
 from src.models.pipeline import PROCESSED, ROOT  # noqa: E402
 
@@ -88,7 +88,9 @@ def statistical_tests(preds: pd.DataFrame) -> pd.DataFrame:
     ytrue = preds.drop_duplicates(["feature_set", "SEQN"]).set_index(["feature_set", "SEQN"]).y_true
     # (1) feature-set comparisons within each model
     for m in MODEL_NAMES:
-        for a, b in [("Set 0", "Set A"), ("Set A", "Set B"), ("Set 0", "Set B")]:
+        for a, b in [("Set 0", "Set A"), ("Set A", "Set B"), ("Set 0", "Set B"),
+                     ("Set B", "Set C"), ("Set B", "Set D"), ("Set 0", "Set D"),
+                     ("Set D", "Set E"), ("Set B", "Set E")]:
             pa, pb = wide.loc[a][m], wide.loc[b][m]
             idx = pa.index.intersection(pb.index)
             y = ytrue.loc[a].loc[idx].to_numpy()
@@ -120,6 +122,18 @@ def _save(fig, name):
     plt.close(fig)
 
 
+def set_figures(preds, summary, perf, fs, names):
+    """ROC/PR of all models, confusion matrices of the top 4 (0.5 and F1 threshold) and calibration for one set."""
+    models = MODEL_NAMES
+    sb = preds[preds.model.isin(models)]
+    _save(plots.plot_roc_pr_by_model(sb, models, fs), names[0])
+    s = summary[summary.feature_set == fs]
+    top4 = list(s.sort_values("cv_roc_auc_mean", ascending=False).model.head(4))
+    _save(plots.plot_confusion_matrices(sb, top4, fs, s.set_index("model").threshold_f1.to_dict()), names[1])
+    brier = perf[(perf.feature_set == fs) & (perf.metric == "brier") & (perf.threshold_type == "0.5")]
+    _save(plots.plot_calibration(sb, models, fs, brier.set_index("model").estimate.to_dict()), names[2])
+
+
 def figures(preds, summary, perf):
     models = MODEL_NAMES
     sb = preds[preds.model.isin(models)]
@@ -136,18 +150,21 @@ def figures(preds, summary, perf):
     _save(plots.plot_metric_forest(fp, "roc_auc", models, FEATURE_SETS, baseline=0.5), "f05_roc_auc_forest.png")
     _save(plots.plot_metric_forest(fp, "pr_auc", models, FEATURE_SETS, baseline=prev), "f06_pr_auc_forest.png")
     _cv_bar(summary)
+    set_figures(preds, summary, perf, "Set E", ("f23_roc_pr_set_e_all_models.png",
+                                                 "f24_confusion_matrices_set_e_top4.png", "f25_calibration_set_e.png"))
 
 
 def _cv_bar(summary):
-    fig, ax = plt.subplots(figsize=(9, 4))
+    fig, ax = plt.subplots(figsize=(12, 4.4))
     x = np.arange(len(MODEL_NAMES))
+    w = 0.8 / len(FEATURE_SETS)
     for k, fs in enumerate(FEATURE_SETS):
         s = summary[summary.feature_set == fs].set_index("model").loc[MODEL_NAMES]
-        ax.bar(x + (k - 1) * 0.27, s.cv_roc_auc_mean, 0.25, yerr=s.cv_roc_auc_std, capsize=2,
-               color=plots.SET_COLORS[fs], label=fs)
+        ax.bar(x + (k - (len(FEATURE_SETS) - 1) / 2) * w, s.cv_roc_auc_mean, w * 0.92, yerr=s.cv_roc_auc_std,
+               capsize=1.5, color=plots.SET_COLORS[fs], label=fs)
     ax.set_xticks(x, [SHORT[m] for m in MODEL_NAMES])
-    ax.set(ylim=(0.6, 0.8), ylabel="5-fold CV ROC-AUC (training)", title="E1  Cross-validated ROC-AUC (mean ± SD)")
-    ax.legend(ncol=3)
+    ax.set(ylim=(0.6, 0.92), ylabel="5-fold CV ROC-AUC (training)", title="E1  Cross-validated ROC-AUC (mean ± SD)")
+    ax.legend(ncol=len(FEATURE_SETS), loc="upper left")
     fig.tight_layout()
     _save(fig, "f00_cv_roc_auc_e1.png")
 

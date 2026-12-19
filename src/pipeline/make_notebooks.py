@@ -382,7 +382,10 @@ pd.DataFrame({"family": FAMILY, "grid": {m: str(g) for m, g in get_param_grids()
     code("""
 cv = pd.read_csv(TABLES / "e1_cv_results.csv")
 table = cv.pivot(index="model", columns="feature_set", values="cv_roc_auc_mean").loc[MODEL_NAMES]
+table = table[["Set 0", "Set A", "Set B", "Set C", "Set D", "Set E"]]
 table["gain A vs 0"] = table["Set A"] - table["Set 0"]; table["gain B vs A"] = table["Set B"] - table["Set A"]
+table["gain C vs B"] = table["Set C"] - table["Set B"]; table["gain D vs B"] = table["Set D"] - table["Set B"]
+table["gain E vs D"] = table["Set E"] - table["Set D"]
 table.round(3)
 """),
     code("""
@@ -502,11 +505,15 @@ if RUN_PIPELINE:
     evaluate_stage.run()
 head = pd.read_csv(TABLES / "headline_results_Set_B.csv", index_col=0)
 display(Markdown("**Set B, test set.** Threshold-free metrics, plus metrics at each model's F1-optimal threshold (chosen on training data)."))
-head.round(3)
+display(head.round(3))
+for fs in ["Set 0", "Set A", "Set C", "Set D", "Set E"]:
+    display(Markdown(f"**{fs}, test set.**"))
+    display(pd.read_csv(TABLES / f"headline_results_{fs.replace(' ', '_')}.csv", index_col=0).round(3))
 """),
     code("""
 display(pd.read_csv(TABLES / "test_roc_auc_by_feature_set.csv", index_col=0).round(3))
 display(Image(FIGURES / "f05_roc_auc_forest.png", width=750))
+display(Image(FIGURES / "f06_pr_auc_forest.png", width=750))
 """),
     code("""
 display(Image(FIGURES / "f01_roc_pr_set_b_all_models.png", width=950))
@@ -521,6 +528,19 @@ display(st[st.comparison != "feature sets"][["a", "b", "auc_a", "auc_b", "diff_b
     code("""
 display(Image(FIGURES / "f03_confusion_matrices_top4.png", width=1000))
 display(Image(FIGURES / "f04_calibration_set_b.png", width=520))
+"""),
+    md("""
+## Set E (watch + questionnaire + blood pressure, 27 columns)
+
+Set E keeps the groups that raised training CV ROC-AUC: demographics, smoking, **watch features**
+(total MIMS, wake- and sleep-wear minutes, resting pulse), family history, diet, self-rated health,
+weight perception, self-reported BMI and blood pressure. Blood pressure is one of the five label
+criteria, so part of Set E's gain comes from the label itself.
+"""),
+    code("""
+display(Image(FIGURES / "f23_roc_pr_set_e_all_models.png", width=950))
+display(Image(FIGURES / "f24_confusion_matrices_set_e_top4.png", width=1000))
+display(Image(FIGURES / "f25_calibration_set_e.png", width=520))
 """),
     md("## Interpretation"),
     code("""
@@ -673,7 +693,7 @@ COLAB_INTRO = md("""
 **Team CYLIX (Group 14) · EC5203 Machine Learning · Faculty of Engineering, University of Ruhuna**
 
 This single notebook holds the complete project, with every discussion in Markdown: cohort and label
-→ EDA → feature engineering → 8 classifiers on 3 feature sets → experiments E2–E6 → test-set evaluation and
+→ EDA → feature engineering → 8 classifiers on 6 feature sets (0, A, B, C, D, E) → experiments E2–E6 → test-set evaluation and
 discussion. It runs on Google Colab (the first code cell clones the repository) or locally. By default it
 reads the saved pipeline outputs. Set `RUN_PIPELINE = True` to recompute a stage (the full rebuild takes
 about 30 minutes).

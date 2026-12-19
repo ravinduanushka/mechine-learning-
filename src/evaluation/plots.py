@@ -11,10 +11,11 @@ from sklearn.calibration import calibration_curve
 from sklearn.metrics import (auc, average_precision_score, confusion_matrix,
                              precision_recall_curve, roc_curve)
 
-# Models get a fixed colour each; feature sets go light -> dark blue.
+# Models get a fixed colour each; nested sets 0 / A / B go light -> dark blue, C and D stand apart.
 MODEL_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600",
                 "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
-SET_COLORS = {"Set 0": "#9cc3f0", "Set A": "#4f94e6", "Set B": "#0f4c99"}
+SET_COLORS = {"Set 0": "#9cc3f0", "Set A": "#4f94e6", "Set B": "#0f4c99",
+              "Set C": "#e08a1e", "Set D": "#00876c", "Set E": "#c0392b"}
 GREY = "#8c8c8c"
 
 plt.rcParams.update({
@@ -39,7 +40,7 @@ def save(fig, path: Path):
 
 def plot_roc_pr_by_set(preds: pd.DataFrame, models, sets):
     """ROC (top) and PR (bottom) curves per model, one line per feature set."""
-    fig, axes = plt.subplots(2, len(models), figsize=(4 * len(models), 7.5), squeeze=False)
+    fig, axes = plt.subplots(2, len(models), figsize=(4.4 * len(models), 8.5), squeeze=False)
     prevalence = preds.groupby(["feature_set", "model"]).y_true.mean().iloc[0]
 
     for j, m in enumerate(models):
@@ -55,7 +56,7 @@ def plot_roc_pr_by_set(preds: pd.DataFrame, models, sets):
         ax_pr.axhline(prevalence, ls="--", lw=1, color=GREY, label=f"No skill ({prevalence:.2f})")
         ax_roc.set(title=m, xlabel="False positive rate", ylabel="True positive rate" if j == 0 else "")
         ax_pr.set(xlabel="Recall", ylabel="Precision" if j == 0 else "", ylim=(0.3, 1.0))
-        ax_roc.legend(loc="lower right"); ax_pr.legend(loc="upper right")
+        ax_roc.legend(loc="lower right", fontsize=7.5); ax_pr.legend(loc="upper right", fontsize=7.5)
     fig.suptitle("Test-set ROC (top) and precision-recall (bottom) curves by feature set", y=1.0)
     fig.tight_layout()
     return fig

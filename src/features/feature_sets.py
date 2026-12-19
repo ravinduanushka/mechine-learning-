@@ -1,4 +1,4 @@
-"""Nested feature sets (proposal 4.4, Table 3): Set 0 ⊂ Set A ⊂ Set B.
+"""Nested feature sets (proposal 4.4, Table 3): Set 0 ⊂ Set A ⊂ Set B; Set C, D add to B; Set E is selected.
 
 The analysis table (data/processed/analysis_dataset.parquet) holds every raw
 column. A feature set is a list of columns plus the preprocessing that turns
@@ -54,13 +54,32 @@ LIFESTYLE_GROUPS = {
              "diet_protein_pct", "diet_satfat_pct"],
 }
 LIFESTYLE_COLS = [c for cols in LIFESTYLE_GROUPS.values() for c in cols]
+FAMILY_AND_DIET = LIFESTYLE_GROUPS["Family history"] + LIFESTYLE_GROUPS["Diet"]   # alcohol dropped in Set E
+
+# --- Set E = the 27 columns kept by training-CV group selection (watch + questionnaire + exam),
+#     built by src/features/clinical_features.py. Not nested in Set B: only the watch features
+#     that raised training CV AUC are kept (basic activity + resting pulse).
+CLINICAL_GROUPS = {
+    "Resting pulse (watch)": ["resting_pulse"],
+    "Self-rated health": ["self_rated_health"],
+    "Thinks overweight": ["thinks_overweight"],
+    "Self-reported BMI": ["self_reported_bmi"],
+    "Blood pressure": ["systolic_bp", "diastolic_bp", "pulse_pressure", "mean_arterial_pressure",
+                       "on_bp_medication", "bp_high_or_treated"],
+}
+CLINICAL_COLS = [c for cols in CLINICAL_GROUPS.values() for c in cols]
+SETE_WATCH = SETA_NUMERIC + ["resting_pulse"]
 
 FEATURE_SETS = ["Set 0", "Set A", "Set B"]      # main experiment E1
-ALL_SETS = FEATURE_SETS + ["Set C", "Set D"]
+ALL_SETS = FEATURE_SETS + ["Set C", "Set D", "Set E"]
 
 
 def columns_for(feature_set: str) -> dict:
     """Column groups that a feature set uses."""
+    if feature_set == "Set E":
+        return {"numeric": ["age", "income_poverty_ratio"] + SETA_NUMERIC
+                           + FAMILY_AND_DIET + CLINICAL_COLS,
+                "binary": ["female"], "categorical": list(SET0_CATEGORICAL), "hist": [], "profile": []}
     spec = {"numeric": list(SET0_NUMERIC), "binary": list(SET0_BINARY),
             "categorical": list(SET0_CATEGORICAL), "hist": [], "profile": []}
     if feature_set in ("Set A", "Set B", "Set C", "Set D"):

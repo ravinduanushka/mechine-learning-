@@ -87,13 +87,46 @@ above the Set B result. A balanced Youden-J threshold raises accuracy further bu
 
 Split: 2,960 train / 741 test, stratified, seed 42. The exact table is in `reports/tables/cohort_attrition.csv`.
 
-## Feature sets (nested: Set 0 ⊂ A ⊂ B)
+## Feature sets (Set 0 ⊂ A ⊂ B; Set C and Set D each add to Set B; Set E is selected)
 
 | Set | Contents | Model inputs |
 |---|---|---|
 | Set 0 | age, sex, race/ethnicity, education, income-to-poverty ratio, smoking (incl. unknown), cycle, number of valid days | 16 |
 | Set A | + total MIMS/day, wake-wear minutes, sleep-wear minutes | 19 |
 | Set B | + intensity distribution (mean, p50, p90, peak 1/30-min, intensity gradient), sedentary behaviour (fraction, bouts, bout length, breaks/h), rhythm (IS, IV, RA, peak hour, day-to-day CV, weekend–weekday), **intensity tertiles** and **PCA + k-means phenotypes** fitted inside CV | 44 |
+
+| Set C | Set B + 13 new activity features (sustained effort, time of day, sleep and rest, age interactions) | 57 |
+| Set D | Set B + 11 questionnaire features (family history, alcohol, diet) | 55 |
+| Set E | 27 columns kept by group selection on training CV: age, sex, race, education, income, smoking; **watch:** total MIMS, wake- and sleep-wear minutes, resting pulse; family history, diet; self-rated health, thinks overweight, self-reported BMI; blood pressure (mean systolic/diastolic, pulse pressure, MAP, on BP medication, BP ≥ 130/85 or treated) | 35 |
+
+**Test ROC-AUC by feature set** (`reports/tables/test_roc_auc_by_feature_set.csv`; every set is tuned and
+scored with the same E1 procedure, and every metric for every set is in
+`reports/tables/model_performance_metrics.csv` and `headline_results_Set_*.csv`):
+
+| Model | Set 0 | Set A | Set B | Set C | Set D | Set E |
+|---|---|---|---|---|---|---|
+| Logistic Regression | 0.777 | 0.802 | 0.814 | 0.816 | 0.814 | 0.892 |
+| Linear Discriminant Analysis | 0.778 | 0.801 | 0.811 | 0.815 | 0.811 | 0.888 |
+| k-Nearest Neighbours | 0.755 | 0.787 | 0.784 | 0.802 | 0.799 | 0.876 |
+| Support Vector Machine | 0.777 | 0.807 | 0.809 | 0.816 | 0.810 | 0.891 |
+| Decision Tree | 0.771 | 0.774 | 0.760 | 0.777 | 0.767 | 0.864 |
+| Random Forest | 0.778 | 0.802 | 0.811 | 0.813 | 0.814 | 0.888 |
+| Gradient Boosting | 0.781 | 0.803 | 0.809 | 0.814 | 0.812 | 0.894 |
+| Gaussian Naive Bayes | 0.705 | 0.738 | 0.753 | 0.781 | 0.763 | 0.860 |
+
+On the test set Set C and Set D are not significantly better than Set B for LR, LDA, SVM, RF or GB
+(DeLong p > 0.06); Set C helps k-NN (+0.018, p = 0.013) and GNB (+0.027, p < 0.001). Set D beats Set 0 for
+every model except the decision tree (DeLong p < 0.01). Set E beats Set B and Set D for all 8 models (+0.07 to +0.10, DeLong p < 10⁻⁶). Figures `f00`, `f02`, `f05` and `f06` show all six sets.
+
+**Set E** (`src/features/clinical_features.py`): groups were added and removed by 5-fold × 2 CV ROC-AUC on the
+training data only. Of the watch features, only basic activity and resting pulse raised CV AUC; the other
+activity groups repeat the same signal and were dropped. Test results at the F1-optimal threshold
+(`headline_results_Set_E.csv`): GB accuracy 0.818, recall 0.834, ROC-AUC 0.894; LR ROC-AUC 0.892, recall 0.891.
+Set E contains the label's blood-pressure criterion (`bp_high_or_treated` and the BP readings), one of the
+five MetS components, so its gain is partly the label itself. Waist, triglycerides, HDL, glucose and their
+medicines are not used.
+Set E figures: ROC/PR of all models (`f23_roc_pr_set_e_all_models.png`), confusion matrices at 0.5 and
+at the F1 threshold (`f24_confusion_matrices_set_e_top4.png`) and calibration (`f25_calibration_set_e.png`).
 
 All activity features are computed **per valid day** from the minute data and then averaged
 (`src/features/minute_features.py`).
@@ -102,7 +135,7 @@ All activity features are computed **per valid day** from the minute data and th
 
 | ID | Question | Result |
 |---|---|---|
-| E1 | 8 classifiers × 3 feature sets | LR / LDA / SVM best (CV AUC ≈ 0.765) |
+| E1 | 8 classifiers × 6 feature sets (0, A, B, C, D, E) | LR / LDA / SVM best: CV AUC ≈ 0.765 (Set B), 0.767 (Set C), 0.775 (Set D), 0.883 (Set E) |
 | E2 | Feature selection: filter, wrapper (RFE), embedded (L1) | RFE-LR with 15 features ≈ all 44 (+0.004); age and peak 1-min MIMS chosen by every method in every fold |
 | E3 | Imbalance: none vs class weights vs SMOTE | AUC unchanged; weights / SMOTE raise recall by 0.06–0.15 at τ = 0.5 |
 | E4 | Survey-weighted training (`WTSAF2YR`) | no gain (ΔAUC −0.02 to +0.002); weighted evaluation about −0.025 |
@@ -126,6 +159,7 @@ All activity features are computed **per valid day** from the minute data and th
 
 ```powershell
 python -m src.features.lifestyle_features       # downloads MCQ, ALQ, DR1TOT -> data/processed/lifestyle_features.parquet
+python -m src.features.clinical_features        # downloads BPX, BPQ, HSQ, WHQ -> data/processed/clinical_features.parquet (Set E)
 python -m src.features.extra_features            # new features -> data/processed/extra_features.parquet
 python -m src.pipeline.improvements              # all checks (or --only quality/overfit/curves/features/lifestyle/errors)
 python scripts/predict_one.py --seqn 62205       # live demo
