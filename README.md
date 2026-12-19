@@ -39,6 +39,10 @@ above the Set B result. A balanced Youden-J threshold raises accuracy further bu
   and its coefficients read as odds ratios.
 * All 8 models, both feature sets and both threshold rules: `reports/tables/e14_final_summary.csv`,
   figure `reports/figures/f18_final_metrics.png`.
+* Set D figures: ROC curves with the repeated-CV mean ROC (`f19_roc_set_d.png`), confusion matrices at 0.5
+  and at the F1 threshold (`f20`), validation curves (`f21`) and error analysis (`f22`). Set D train − CV gap:
+  LR 0.015, LDA 0.017, SVM 0.024; RF 0.163 and k-NN 0.257 overfit (`reports/tables/e15_overfitting_set_d.csv`).
+  The final model misses 52 of 331 at-risk test people (28 of 36 aged 20–39, none of 177 aged 60+).
 
 ## Headline results (held-out test set, n = 741, Feature Set B)
 
@@ -118,6 +122,7 @@ All activity features are computed **per valid day** from the minute data and th
 | E12 | Set D tuned and scored on the test set; F1-optimal vs Youden-J threshold | LR Set D (F1): accuracy 0.723, precision 0.646, recall 0.843, F1 0.731; Youden J: accuracy 0.734, recall 0.698 |
 | E13 | Repeated 5-fold CV × 10, every metric, thresholds re-chosen in each fold | LR ROC-AUC 0.767 ± 0.020 (Set B), 0.776 ± 0.018 (Set D) |
 | E14 | Final summary (repeated CV next to test) | **Final model: LR, Set D, F1-optimal threshold** (table above) |
+| E15 | Set D views: ROC, threshold effect, overfitting, validation curves, error analysis | LR: 0.5 → τ 0.40 cuts missed at-risk people 90 → 52 (recall 73% → 84%) for +43 false alarms; train − CV gap 0.015 |
 
 ```powershell
 python -m src.features.lifestyle_features       # downloads MCQ, ALQ, DR1TOT -> data/processed/lifestyle_features.parquet
@@ -125,6 +130,7 @@ python -m src.features.extra_features            # new features -> data/processe
 python -m src.pipeline.improvements              # all checks (or --only quality/overfit/curves/features/lifestyle/errors)
 python scripts/predict_one.py --seqn 62205       # live demo
 python -m src.pipeline.final_evaluation          # E12-E14: Set D test metrics, two thresholds, repeated CV (~16 min)
+python -m src.pipeline.set_d_figures             # E15: Set D ROC, confusion, overfitting, validation curves, errors (~7 min)
 ```
 
 Discussion: `notebooks/07_improvements.ipynb`.
