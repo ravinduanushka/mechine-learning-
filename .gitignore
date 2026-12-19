@@ -16,6 +16,9 @@ __pycache__/
 *.pkl
 .env
 
+# Built VS Code extension package (rebuild with tools/vscode-data-viewer/install.py)
+tools/vscode-data-viewer/dist/
+
 # Virtual environments
 venv/
 .venv/

@@ -1,0 +1,50 @@
+{
+  "name": "ml-data-viewer",
+  "displayName": "ML Data Viewer",
+  "description": "Opens SAS transport (.xpt), .sas7bdat, .joblib and .pkl files as readable tables and trees, and refreshes when the file changes.",
+  "version": "0.1.0",
+  "publisher": "mechine-learning",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Data Science",
+    "Visualization"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "mlDataViewer.preview",
+        "displayName": "ML Data Viewer",
+        "selector": [
+          { "filenamePattern": "*.xpt" },
+          { "filenamePattern": "*.XPT" },
+          { "filenamePattern": "*.sas7bdat" },
+          { "filenamePattern": "*.joblib" },
+          { "filenamePattern": "*.pkl" },
+          { "filenamePattern": "*.pickle" }
+        ],
+        "priority": "default"
+      }
+    ],
+    "configuration": {
+      "title": "ML Data Viewer",
+      "properties": {
+        "mlDataViewer.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "Python used to read files. Empty: the workspace venv (venv or .venv), then python.defaultInterpreterPath, then 'python' on PATH."
+        },
+        "mlDataViewer.maxRows": {
+          "type": "number",
+          "default": 1000,
+          "minimum": 10,
+          "description": "Most table rows to show."
+        }
+      }
+    }
+  }
+}

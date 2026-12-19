@@ -1,6 +1,23 @@
 {
   "python.defaultInterpreterPath": "${workspaceFolder}\\venv\\Scripts\\python.exe",
   "workbench.editorAssociations": {
-    "*.parquet": "jupyter-data-wrangler"
+    "*.parquet": "jupyter-data-wrangler",
+    "*.csv": "jupyter-data-wrangler",
+    "*.tsv": "jupyter-data-wrangler",
+    "*.xlsx": "jupyter-data-wrangler",
+    "*.xls": "jupyter-data-wrangler",
+    "*.jsonl": "jupyter-data-wrangler",
+    "*.xpt": "mlDataViewer.preview",
+    "*.XPT": "mlDataViewer.preview",
+    "*.sas7bdat": "mlDataViewer.preview",
+    "*.joblib": "mlDataViewer.preview",
+    "*.pkl": "mlDataViewer.preview",
+    "*.pickle": "mlDataViewer.preview"
+  },
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true,
+    "**/.pytest_cache": true,
+    "**/.ipynb_checkpoints": true
   }
 }
