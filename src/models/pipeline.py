@@ -48,7 +48,12 @@ def n_clusters() -> int:
 
 # ----------------------------------------------------------------- data ----
 def load_dataset() -> pd.DataFrame:
-    return pd.read_parquet(DATASET)
+    data = pd.read_parquet(DATASET)
+    for name in ("extra_features", "lifestyle_features"):          # new features for Set C and Set D
+        path = PROCESSED / f"{name}.parquet"
+        if path.exists():
+            data = data.join(pd.read_parquet(path))
+    return data
 
 
 def load_split(feature_set: str, data: pd.DataFrame | None = None):

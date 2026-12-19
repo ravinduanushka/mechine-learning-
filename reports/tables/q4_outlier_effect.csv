@@ -1,0 +1,5 @@
+model,data,cv_roc_auc,cv_std
+Logistic Regression,outliers kept,0.7653,0.0146
+Logistic Regression,outliers capped (IQR),0.7673,0.0148
+Random Forest,outliers kept,0.7515,0.0136
+Random Forest,outliers capped (IQR),0.7514,0.0135

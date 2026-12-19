@@ -78,6 +78,26 @@ All activity features are computed **per valid day** from the minute data and th
 | E5 | Cross-cycle transfer | AUC 0.71–0.79 (LR / LDA / SVM 0.76–0.79) |
 | E6 | Feature-group ablation (replaces step algorithms: NHANES 2011–14 has no step counts) | sedentary group most useful (−0.006 when removed), then intensity distribution |
 
+## Improvements after lecturer feedback
+
+| ID | Check | Result |
+|---|---|---|
+| – | Missing values, duplicates, IQR outliers | 4 features with missing values (max 6.9 %); 0 duplicates; capping outliers changes CV AUC by ≤ 0.002 |
+| E7 | Train vs CV score | LR / LDA / SVM / GNB gap < 0.02; DT, GB mild (0.04–0.05); RF (0.19) and k-NN (0.27) overfit |
+| E8 | Validation curves (LR C, SVM C, tree depth) | LR flat above C = 0.1; tree best at depth 4 |
+| E9 | 13 new features (Set C) | helps GNB (+0.022) and k-NN (+0.015); no clear gain for LR / LDA / SVM (≤ +0.002), so LR on Set B is kept |
+| E10 | The 47 missed at-risk people | younger (median 38 vs 63 y) and more active; 25 of 36 at-risk adults aged 20–39 are missed, 1 of 177 aged 60+ |
+| E11 | Family history, alcohol, diet (Set D = Set B + 11 questionnaire features) | `reports/tables/e11_lifestyle_features.csv` |
+
+```powershell
+python -m src.features.lifestyle_features       # downloads MCQ, ALQ, DR1TOT -> data/processed/lifestyle_features.parquet
+python -m src.features.extra_features            # new features -> data/processed/extra_features.parquet
+python -m src.pipeline.improvements              # all checks (or --only quality/overfit/curves/features/lifestyle/errors)
+python scripts/predict_one.py --seqn 62205       # live demo
+```
+
+Discussion: `notebooks/07_improvements.ipynb`.
+
 ## How to reproduce
 
 ```powershell
