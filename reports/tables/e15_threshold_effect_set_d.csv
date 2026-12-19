@@ -1,9 +1,0 @@
-model,threshold_rule,threshold,TN,FP,FN,TP,recall,precision,accuracy
-Logistic Regression,0.5,0.5,300,110,90,241,0.7281,0.6866,0.7301
-Logistic Regression,F1,0.4043,257,153,52,279,0.8429,0.6458,0.7233
-Linear Discriminant Analysis,0.5,0.5,325,85,109,222,0.6707,0.7231,0.7382
-Linear Discriminant Analysis,F1,0.3279,253,157,50,281,0.8489,0.6416,0.7206
-Support Vector Machine,0.5,0.5,326,84,110,221,0.6677,0.7246,0.7382
-Support Vector Machine,F1,0.3411,247,163,49,282,0.852,0.6337,0.7139
-Gradient Boosting,0.5,0.5,324,86,104,227,0.6858,0.7252,0.7436
-Gradient Boosting,F1,0.3602,246,164,56,275,0.8308,0.6264,0.7031

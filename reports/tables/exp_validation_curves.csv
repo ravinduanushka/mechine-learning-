@@ -1,0 +1,51 @@
+model,param,value,train_auc,val_auc
+Logistic Regression,clf__C,0.001,0.5,0.5
+Logistic Regression,clf__C,0.01,0.875,0.8738
+Logistic Regression,clf__C,0.1,0.8846,0.8816
+Logistic Regression,clf__C,1.0,0.8881,0.8831
+Logistic Regression,clf__C,10.0,0.8888,0.8828
+Logistic Regression,clf__C,100.0,0.8889,0.8829
+Linear Discriminant Analysis,clf__shrinkage,0.0,0.888,0.8829
+Linear Discriminant Analysis,clf__shrinkage,0.1,0.8851,0.8814
+Linear Discriminant Analysis,clf__shrinkage,0.3,0.8824,0.8794
+Linear Discriminant Analysis,clf__shrinkage,0.5,0.8796,0.8772
+Linear Discriminant Analysis,clf__shrinkage,0.7,0.8755,0.8733
+Linear Discriminant Analysis,clf__shrinkage,0.9,0.8686,0.8669
+k-Nearest Neighbours,clf__n_neighbors,1.0,1.0,0.7075
+k-Nearest Neighbours,clf__n_neighbors,5.0,1.0,0.8256
+k-Nearest Neighbours,clf__n_neighbors,11.0,1.0,0.8535
+k-Nearest Neighbours,clf__n_neighbors,21.0,1.0,0.8636
+k-Nearest Neighbours,clf__n_neighbors,51.0,1.0,0.8714
+k-Nearest Neighbours,clf__n_neighbors,101.0,1.0,0.8724
+k-Nearest Neighbours,clf__n_neighbors,151.0,1.0,0.8736
+Support Vector Machine,clf__C,0.01,0.8817,0.8782
+Support Vector Machine,clf__C,0.1,0.8858,0.8815
+Support Vector Machine,clf__C,1.0,0.8862,0.8816
+Support Vector Machine,clf__C,10.0,0.8867,0.8817
+Support Vector Machine,clf__C,100.0,0.8871,0.8822
+Decision Tree,clf__max_depth,1.0,0.7617,0.7617
+Decision Tree,clf__max_depth,2.0,0.8295,0.8244
+Decision Tree,clf__max_depth,3.0,0.857,0.8482
+Decision Tree,clf__max_depth,4.0,0.8764,0.8536
+Decision Tree,clf__max_depth,6.0,0.8919,0.8577
+Decision Tree,clf__max_depth,8.0,0.8922,0.858
+Decision Tree,clf__max_depth,12.0,0.8922,0.858
+Decision Tree,clf__max_depth,16.0,0.8922,0.858
+Decision Tree,clf__max_depth,20.0,0.8922,0.858
+Random Forest,clf__min_samples_leaf,1.0,1.0,0.8757
+Random Forest,clf__min_samples_leaf,2.0,0.9999,0.8762
+Random Forest,clf__min_samples_leaf,5.0,0.9853,0.8778
+Random Forest,clf__min_samples_leaf,10.0,0.9552,0.8787
+Random Forest,clf__min_samples_leaf,20.0,0.9246,0.8784
+Random Forest,clf__min_samples_leaf,50.0,0.8962,0.8756
+Gradient Boosting,clf__n_estimators,25.0,0.8725,0.8641
+Gradient Boosting,clf__n_estimators,50.0,0.8848,0.8733
+Gradient Boosting,clf__n_estimators,100.0,0.899,0.8779
+Gradient Boosting,clf__n_estimators,200.0,0.916,0.877
+Gradient Boosting,clf__n_estimators,300.0,0.9286,0.8759
+Gradient Boosting,clf__n_estimators,500.0,0.9479,0.8747
+Gaussian Naive Bayes,clf__var_smoothing,0.0,0.8581,0.8533
+Gaussian Naive Bayes,clf__var_smoothing,0.0,0.8581,0.8533
+Gaussian Naive Bayes,clf__var_smoothing,0.0,0.8581,0.8533
+Gaussian Naive Bayes,clf__var_smoothing,0.001,0.8583,0.8536
+Gaussian Naive Bayes,clf__var_smoothing,0.1,0.8621,0.8596

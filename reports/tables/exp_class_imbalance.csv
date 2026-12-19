@@ -1,0 +1,21 @@
+model,strategy,roc_auc,recall,precision,f1,balanced_accuracy
+Logistic Regression,None,0.8832,0.761,0.7839,0.7721,0.7956
+Logistic Regression,Class weights,0.8831,0.7958,0.7643,0.7795,0.7987
+Logistic Regression,SMOTE,0.8826,0.7927,0.7648,0.7782,0.7978
+Linear Discriminant Analysis,None,0.8829,0.7466,0.789,0.7672,0.7927
+Linear Discriminant Analysis,SMOTE,0.8827,0.7814,0.7636,0.7724,0.793
+k-Nearest Neighbours,None,0.8714,0.7149,0.7872,0.7491,0.7793
+k-Nearest Neighbours,SMOTE,0.8693,0.7943,0.7468,0.7697,0.7885
+Support Vector Machine,None,0.882,0.7633,0.7792,0.7711,0.7943
+Support Vector Machine,Class weights,0.8816,0.8033,0.7593,0.7806,0.7988
+Support Vector Machine,SMOTE,0.8816,0.8018,0.7589,0.7797,0.798
+Decision Tree,None,0.8592,0.7496,0.7667,0.758,0.7826
+Decision Tree,Class weights,0.858,0.7814,0.7315,0.7552,0.7744
+Decision Tree,SMOTE,0.8546,0.7708,0.7419,0.7559,0.777
+Random Forest,None,0.8796,0.7542,0.7773,0.7654,0.7898
+Random Forest,Class weights,0.8787,0.7844,0.7606,0.7722,0.7924
+Random Forest,SMOTE,0.879,0.7799,0.7661,0.7729,0.7938
+Gradient Boosting,None,0.8779,0.7511,0.7853,0.7677,0.7925
+Gradient Boosting,SMOTE,0.8788,0.7844,0.756,0.7698,0.7899
+Gaussian Naive Bayes,None,0.8533,0.8017,0.7076,0.741,0.7485
+Gaussian Naive Bayes,SMOTE,0.8527,0.8108,0.7043,0.7435,0.749

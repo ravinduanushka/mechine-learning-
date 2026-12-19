@@ -1,0 +1,217 @@
+model,threshold_type,threshold,metric,estimate,ci_low,ci_high
+Logistic Regression,accuracy-optimal,0.565,accuracy,0.8124,0.7841,0.8421
+Logistic Regression,accuracy-optimal,0.565,precision,0.7945,0.75,0.8419
+Logistic Regression,accuracy-optimal,0.565,recall,0.7825,0.7376,0.8246
+Logistic Regression,accuracy-optimal,0.565,f1,0.7884,0.7545,0.8249
+Logistic Regression,accuracy-optimal,0.565,balanced_accuracy,0.8095,0.7815,0.8393
+Logistic Regression,accuracy-optimal,0.565,roc_auc,0.8923,0.8688,0.9154
+Logistic Regression,accuracy-optimal,0.565,pr_auc,0.8616,0.8264,0.8949
+Logistic Regression,accuracy-optimal,0.565,brier,0.1331,0.117,0.1485
+Logistic Regression,F1-optimal,0.3769,accuracy,0.7935,0.7638,0.8246
+Logistic Regression,F1-optimal,0.3769,precision,0.7181,0.6753,0.765
+Logistic Regression,F1-optimal,0.3769,recall,0.8852,0.8493,0.9192
+Logistic Regression,F1-optimal,0.3769,f1,0.793,0.7609,0.8271
+Logistic Regression,F1-optimal,0.3769,balanced_accuracy,0.8024,0.7754,0.8326
+Logistic Regression,F1-optimal,0.3769,roc_auc,0.8923,0.8688,0.9154
+Logistic Regression,F1-optimal,0.3769,pr_auc,0.8616,0.8264,0.8949
+Logistic Regression,F1-optimal,0.3769,brier,0.1331,0.117,0.1485
+Logistic Regression,0.5,0.5,accuracy,0.8084,0.78,0.8394
+Logistic Regression,0.5,0.5,precision,0.7677,0.7243,0.8127
+Logistic Regression,0.5,0.5,recall,0.8187,0.7774,0.8604
+Logistic Regression,0.5,0.5,f1,0.7924,0.7589,0.8264
+Logistic Regression,0.5,0.5,balanced_accuracy,0.8094,0.7805,0.839
+Logistic Regression,0.5,0.5,roc_auc,0.8923,0.8688,0.9154
+Logistic Regression,0.5,0.5,pr_auc,0.8616,0.8264,0.8949
+Logistic Regression,0.5,0.5,brier,0.1331,0.117,0.1485
+Linear Discriminant Analysis,accuracy-optimal,0.575,accuracy,0.803,0.7746,0.8327
+Linear Discriminant Analysis,accuracy-optimal,0.575,precision,0.8073,0.7624,0.8516
+Linear Discriminant Analysis,accuracy-optimal,0.575,recall,0.7341,0.6859,0.781
+Linear Discriminant Analysis,accuracy-optimal,0.575,f1,0.769,0.7323,0.8049
+Linear Discriminant Analysis,accuracy-optimal,0.575,balanced_accuracy,0.7963,0.7679,0.8258
+Linear Discriminant Analysis,accuracy-optimal,0.575,roc_auc,0.8876,0.8624,0.9115
+Linear Discriminant Analysis,accuracy-optimal,0.575,pr_auc,0.8632,0.8287,0.895
+Linear Discriminant Analysis,accuracy-optimal,0.575,brier,0.1358,0.1185,0.1529
+Linear Discriminant Analysis,F1-optimal,0.3464,accuracy,0.7989,0.7692,0.8286
+Linear Discriminant Analysis,F1-optimal,0.3464,precision,0.737,0.6949,0.7821
+Linear Discriminant Analysis,F1-optimal,0.3464,recall,0.855,0.8176,0.8905
+Linear Discriminant Analysis,F1-optimal,0.3464,f1,0.7916,0.7586,0.8256
+Linear Discriminant Analysis,F1-optimal,0.3464,balanced_accuracy,0.8043,0.7758,0.8338
+Linear Discriminant Analysis,F1-optimal,0.3464,roc_auc,0.8876,0.8624,0.9115
+Linear Discriminant Analysis,F1-optimal,0.3464,pr_auc,0.8632,0.8287,0.895
+Linear Discriminant Analysis,F1-optimal,0.3464,brier,0.1358,0.1185,0.1529
+Linear Discriminant Analysis,0.5,0.5,accuracy,0.8016,0.7719,0.8313
+Linear Discriminant Analysis,0.5,0.5,precision,0.7805,0.7357,0.8283
+Linear Discriminant Analysis,0.5,0.5,recall,0.7734,0.7278,0.8166
+Linear Discriminant Analysis,0.5,0.5,f1,0.7769,0.7407,0.8125
+Linear Discriminant Analysis,0.5,0.5,balanced_accuracy,0.7989,0.7685,0.8289
+Linear Discriminant Analysis,0.5,0.5,roc_auc,0.8876,0.8624,0.9115
+Linear Discriminant Analysis,0.5,0.5,pr_auc,0.8632,0.8287,0.895
+Linear Discriminant Analysis,0.5,0.5,brier,0.1358,0.1185,0.1529
+k-Nearest Neighbours,accuracy-optimal,0.43,accuracy,0.7976,0.7692,0.8246
+k-Nearest Neighbours,accuracy-optimal,0.43,precision,0.7578,0.7147,0.8024
+k-Nearest Neighbours,accuracy-optimal,0.43,recall,0.8036,0.7609,0.8421
+k-Nearest Neighbours,accuracy-optimal,0.43,f1,0.7801,0.7461,0.812
+k-Nearest Neighbours,accuracy-optimal,0.43,balanced_accuracy,0.7982,0.7686,0.8262
+k-Nearest Neighbours,accuracy-optimal,0.43,roc_auc,0.8794,0.8552,0.9043
+k-Nearest Neighbours,accuracy-optimal,0.43,pr_auc,0.8491,0.8126,0.8842
+k-Nearest Neighbours,accuracy-optimal,0.43,brier,0.1414,0.1272,0.1549
+k-Nearest Neighbours,F1-optimal,0.364,accuracy,0.7989,0.7706,0.8273
+k-Nearest Neighbours,F1-optimal,0.364,precision,0.737,0.6944,0.7813
+k-Nearest Neighbours,F1-optimal,0.364,recall,0.855,0.8147,0.8902
+k-Nearest Neighbours,F1-optimal,0.364,f1,0.7916,0.757,0.8231
+k-Nearest Neighbours,F1-optimal,0.364,balanced_accuracy,0.8043,0.7748,0.8317
+k-Nearest Neighbours,F1-optimal,0.364,roc_auc,0.8794,0.8552,0.9043
+k-Nearest Neighbours,F1-optimal,0.364,pr_auc,0.8491,0.8126,0.8842
+k-Nearest Neighbours,F1-optimal,0.364,brier,0.1414,0.1272,0.1549
+k-Nearest Neighbours,0.5,0.5,accuracy,0.7922,0.7638,0.8232
+k-Nearest Neighbours,0.5,0.5,precision,0.7792,0.7355,0.8268
+k-Nearest Neighbours,0.5,0.5,recall,0.7462,0.6979,0.7914
+k-Nearest Neighbours,0.5,0.5,f1,0.7623,0.7249,0.7975
+k-Nearest Neighbours,0.5,0.5,balanced_accuracy,0.7877,0.7573,0.818
+k-Nearest Neighbours,0.5,0.5,roc_auc,0.8794,0.8552,0.9043
+k-Nearest Neighbours,0.5,0.5,pr_auc,0.8491,0.8126,0.8842
+k-Nearest Neighbours,0.5,0.5,brier,0.1414,0.1272,0.1549
+Support Vector Machine,accuracy-optimal,0.51,accuracy,0.8003,0.7719,0.8313
+Support Vector Machine,accuracy-optimal,0.51,precision,0.7798,0.7353,0.8301
+Support Vector Machine,accuracy-optimal,0.51,recall,0.7704,0.724,0.812
+Support Vector Machine,accuracy-optimal,0.51,f1,0.7751,0.7381,0.8114
+Support Vector Machine,accuracy-optimal,0.51,balanced_accuracy,0.7974,0.768,0.8292
+Support Vector Machine,accuracy-optimal,0.51,roc_auc,0.8912,0.8677,0.9143
+Support Vector Machine,accuracy-optimal,0.51,pr_auc,0.8596,0.8239,0.8927
+Support Vector Machine,accuracy-optimal,0.51,brier,0.1332,0.1182,0.1474
+Support Vector Machine,F1-optimal,0.4102,accuracy,0.8057,0.7746,0.8367
+Support Vector Machine,F1-optimal,0.4102,precision,0.752,0.71,0.7985
+Support Vector Machine,F1-optimal,0.4102,recall,0.8429,0.8032,0.8803
+Support Vector Machine,F1-optimal,0.4102,f1,0.7949,0.7612,0.8298
+Support Vector Machine,F1-optimal,0.4102,balanced_accuracy,0.8093,0.7795,0.8394
+Support Vector Machine,F1-optimal,0.4102,roc_auc,0.8912,0.8677,0.9143
+Support Vector Machine,F1-optimal,0.4102,pr_auc,0.8596,0.8239,0.8927
+Support Vector Machine,F1-optimal,0.4102,brier,0.1332,0.1182,0.1474
+Support Vector Machine,0.5,0.5,accuracy,0.8043,0.7746,0.834
+Support Vector Machine,0.5,0.5,precision,0.7818,0.7377,0.8323
+Support Vector Machine,0.5,0.5,recall,0.7795,0.7331,0.8218
+Support Vector Machine,0.5,0.5,f1,0.7806,0.7429,0.8164
+Support Vector Machine,0.5,0.5,balanced_accuracy,0.8019,0.7717,0.8331
+Support Vector Machine,0.5,0.5,roc_auc,0.8912,0.8677,0.9143
+Support Vector Machine,0.5,0.5,pr_auc,0.8596,0.8239,0.8927
+Support Vector Machine,0.5,0.5,brier,0.1332,0.1182,0.1474
+Decision Tree,accuracy-optimal,0.545,accuracy,0.7949,0.7652,0.8259
+Decision Tree,accuracy-optimal,0.545,precision,0.7688,0.7254,0.815
+Decision Tree,accuracy-optimal,0.545,recall,0.7734,0.7273,0.8188
+Decision Tree,accuracy-optimal,0.545,f1,0.7711,0.7354,0.8064
+Decision Tree,accuracy-optimal,0.545,balanced_accuracy,0.7928,0.7627,0.8231
+Decision Tree,accuracy-optimal,0.545,roc_auc,0.8644,0.8384,0.8912
+Decision Tree,accuracy-optimal,0.545,pr_auc,0.8151,0.7734,0.8577
+Decision Tree,accuracy-optimal,0.545,brier,0.1505,0.1335,0.1668
+Decision Tree,F1-optimal,0.5536,accuracy,0.7949,0.7652,0.8259
+Decision Tree,F1-optimal,0.5536,precision,0.7688,0.7254,0.815
+Decision Tree,F1-optimal,0.5536,recall,0.7734,0.7273,0.8188
+Decision Tree,F1-optimal,0.5536,f1,0.7711,0.7354,0.8064
+Decision Tree,F1-optimal,0.5536,balanced_accuracy,0.7928,0.7627,0.8231
+Decision Tree,F1-optimal,0.5536,roc_auc,0.8644,0.8384,0.8912
+Decision Tree,F1-optimal,0.5536,pr_auc,0.8151,0.7734,0.8577
+Decision Tree,F1-optimal,0.5536,brier,0.1505,0.1335,0.1668
+Decision Tree,0.5,0.5,accuracy,0.8016,0.7732,0.83
+Decision Tree,0.5,0.5,precision,0.7614,0.7189,0.8052
+Decision Tree,0.5,0.5,recall,0.8097,0.7666,0.8496
+Decision Tree,0.5,0.5,f1,0.7848,0.75,0.8176
+Decision Tree,0.5,0.5,balanced_accuracy,0.8024,0.7733,0.8314
+Decision Tree,0.5,0.5,roc_auc,0.8644,0.8384,0.8912
+Decision Tree,0.5,0.5,pr_auc,0.8151,0.7734,0.8577
+Decision Tree,0.5,0.5,brier,0.1505,0.1335,0.1668
+Random Forest,accuracy-optimal,0.575,accuracy,0.7976,0.7705,0.8286
+Random Forest,accuracy-optimal,0.575,precision,0.791,0.7469,0.8374
+Random Forest,accuracy-optimal,0.575,recall,0.7432,0.6968,0.788
+Random Forest,accuracy-optimal,0.575,f1,0.7664,0.7293,0.8026
+Random Forest,accuracy-optimal,0.575,balanced_accuracy,0.7923,0.7633,0.8216
+Random Forest,accuracy-optimal,0.575,roc_auc,0.8887,0.8659,0.9122
+Random Forest,accuracy-optimal,0.575,pr_auc,0.8616,0.8247,0.896
+Random Forest,accuracy-optimal,0.575,brier,0.1365,0.1215,0.1496
+Random Forest,F1-optimal,0.4482,accuracy,0.7989,0.7706,0.83
+Random Forest,F1-optimal,0.4482,precision,0.7321,0.6923,0.7798
+Random Forest,F1-optimal,0.4482,recall,0.8671,0.8273,0.9027
+Random Forest,F1-optimal,0.4482,f1,0.7939,0.7616,0.8269
+Random Forest,F1-optimal,0.4482,balanced_accuracy,0.8055,0.7772,0.8361
+Random Forest,F1-optimal,0.4482,roc_auc,0.8887,0.8659,0.9122
+Random Forest,F1-optimal,0.4482,pr_auc,0.8616,0.8247,0.896
+Random Forest,F1-optimal,0.4482,brier,0.1365,0.1215,0.1496
+Random Forest,0.5,0.5,accuracy,0.7976,0.7692,0.8286
+Random Forest,0.5,0.5,precision,0.7549,0.7127,0.7995
+Random Forest,0.5,0.5,recall,0.8097,0.7641,0.8521
+Random Forest,0.5,0.5,f1,0.7813,0.7447,0.815
+Random Forest,0.5,0.5,balanced_accuracy,0.7987,0.7705,0.8281
+Random Forest,0.5,0.5,roc_auc,0.8887,0.8659,0.9122
+Random Forest,0.5,0.5,pr_auc,0.8616,0.8247,0.896
+Random Forest,0.5,0.5,brier,0.1365,0.1215,0.1496
+Gradient Boosting,accuracy-optimal,0.485,accuracy,0.8043,0.7746,0.834
+Gradient Boosting,accuracy-optimal,0.485,precision,0.7768,0.732,0.8229
+Gradient Boosting,accuracy-optimal,0.485,recall,0.7885,0.7418,0.8318
+Gradient Boosting,accuracy-optimal,0.485,f1,0.7826,0.746,0.8156
+Gradient Boosting,accuracy-optimal,0.485,balanced_accuracy,0.8028,0.7733,0.8331
+Gradient Boosting,accuracy-optimal,0.485,roc_auc,0.894,0.8709,0.9173
+Gradient Boosting,accuracy-optimal,0.485,pr_auc,0.8723,0.8412,0.9028
+Gradient Boosting,accuracy-optimal,0.485,brier,0.133,0.1187,0.1469
+Gradient Boosting,F1-optimal,0.4318,accuracy,0.8178,0.7895,0.8462
+Gradient Boosting,F1-optimal,0.4318,precision,0.7753,0.7329,0.8194
+Gradient Boosting,F1-optimal,0.4318,recall,0.8338,0.7922,0.8723
+Gradient Boosting,F1-optimal,0.4318,f1,0.8035,0.7713,0.8338
+Gradient Boosting,F1-optimal,0.4318,balanced_accuracy,0.8194,0.7906,0.8483
+Gradient Boosting,F1-optimal,0.4318,roc_auc,0.894,0.8709,0.9173
+Gradient Boosting,F1-optimal,0.4318,pr_auc,0.8723,0.8412,0.9028
+Gradient Boosting,F1-optimal,0.4318,brier,0.133,0.1187,0.1469
+Gradient Boosting,0.5,0.5,accuracy,0.8003,0.7706,0.83
+Gradient Boosting,0.5,0.5,precision,0.7781,0.7325,0.8234
+Gradient Boosting,0.5,0.5,recall,0.7734,0.7267,0.8195
+Gradient Boosting,0.5,0.5,f1,0.7758,0.738,0.8109
+Gradient Boosting,0.5,0.5,balanced_accuracy,0.7977,0.7676,0.8288
+Gradient Boosting,0.5,0.5,roc_auc,0.894,0.8709,0.9173
+Gradient Boosting,0.5,0.5,pr_auc,0.8723,0.8412,0.9028
+Gradient Boosting,0.5,0.5,brier,0.133,0.1187,0.1469
+Gaussian Naive Bayes,accuracy-optimal,0.85,accuracy,0.7679,0.7368,0.7989
+Gaussian Naive Bayes,accuracy-optimal,0.85,precision,0.7556,0.7109,0.8059
+Gaussian Naive Bayes,accuracy-optimal,0.85,recall,0.71,0.6635,0.7583
+Gaussian Naive Bayes,accuracy-optimal,0.85,f1,0.7321,0.6948,0.7683
+Gaussian Naive Bayes,accuracy-optimal,0.85,balanced_accuracy,0.7623,0.7317,0.793
+Gaussian Naive Bayes,accuracy-optimal,0.85,roc_auc,0.8602,0.8312,0.8884
+Gaussian Naive Bayes,accuracy-optimal,0.85,pr_auc,0.8169,0.7731,0.8602
+Gaussian Naive Bayes,accuracy-optimal,0.85,brier,0.1907,0.1632,0.217
+Gaussian Naive Bayes,F1-optimal,0.2834,accuracy,0.7854,0.7544,0.8138
+Gaussian Naive Bayes,F1-optimal,0.2834,precision,0.7363,0.6937,0.7819
+Gaussian Naive Bayes,F1-optimal,0.2834,recall,0.8097,0.7647,0.8492
+Gaussian Naive Bayes,F1-optimal,0.2834,f1,0.7712,0.7353,0.8039
+Gaussian Naive Bayes,F1-optimal,0.2834,balanced_accuracy,0.7878,0.7568,0.8173
+Gaussian Naive Bayes,F1-optimal,0.2834,roc_auc,0.8602,0.8312,0.8884
+Gaussian Naive Bayes,F1-optimal,0.2834,pr_auc,0.8169,0.7731,0.8602
+Gaussian Naive Bayes,F1-optimal,0.2834,brier,0.1907,0.1632,0.217
+Gaussian Naive Bayes,0.5,0.5,accuracy,0.7841,0.7544,0.8151
+Gaussian Naive Bayes,0.5,0.5,precision,0.7522,0.7087,0.7977
+Gaussian Naive Bayes,0.5,0.5,recall,0.7704,0.7242,0.8133
+Gaussian Naive Bayes,0.5,0.5,f1,0.7612,0.7242,0.7959
+Gaussian Naive Bayes,0.5,0.5,balanced_accuracy,0.7828,0.7517,0.8131
+Gaussian Naive Bayes,0.5,0.5,roc_auc,0.8602,0.8312,0.8884
+Gaussian Naive Bayes,0.5,0.5,pr_auc,0.8169,0.7731,0.8602
+Gaussian Naive Bayes,0.5,0.5,brier,0.1907,0.1632,0.217
+Majority baseline,accuracy-optimal,0.45,accuracy,0.5533,0.5182,0.5897
+Majority baseline,accuracy-optimal,0.45,precision,0.0,0.0,0.0
+Majority baseline,accuracy-optimal,0.45,recall,0.0,0.0,0.0
+Majority baseline,accuracy-optimal,0.45,f1,0.0,0.0,0.0
+Majority baseline,accuracy-optimal,0.45,balanced_accuracy,0.5,0.5,0.5
+Majority baseline,accuracy-optimal,0.45,roc_auc,0.5,0.5,0.5
+Majority baseline,accuracy-optimal,0.45,pr_auc,0.4467,0.4103,0.4818
+Majority baseline,accuracy-optimal,0.45,brier,0.2472,0.2433,0.2509
+Majority baseline,F1-optimal,0.4464,accuracy,0.4467,0.4103,0.4818
+Majority baseline,F1-optimal,0.4464,precision,0.4467,0.4103,0.4818
+Majority baseline,F1-optimal,0.4464,recall,1.0,1.0,1.0
+Majority baseline,F1-optimal,0.4464,f1,0.6175,0.5818,0.6503
+Majority baseline,F1-optimal,0.4464,balanced_accuracy,0.5,0.5,0.5
+Majority baseline,F1-optimal,0.4464,roc_auc,0.5,0.5,0.5
+Majority baseline,F1-optimal,0.4464,pr_auc,0.4467,0.4103,0.4818
+Majority baseline,F1-optimal,0.4464,brier,0.2472,0.2433,0.2509
+Majority baseline,0.5,0.5,accuracy,0.5533,0.5182,0.5897
+Majority baseline,0.5,0.5,precision,0.0,0.0,0.0
+Majority baseline,0.5,0.5,recall,0.0,0.0,0.0
+Majority baseline,0.5,0.5,f1,0.0,0.0,0.0
+Majority baseline,0.5,0.5,balanced_accuracy,0.5,0.5,0.5
+Majority baseline,0.5,0.5,roc_auc,0.5,0.5,0.5
+Majority baseline,0.5,0.5,pr_auc,0.4467,0.4103,0.4818
+Majority baseline,0.5,0.5,brier,0.2472,0.2433,0.2509

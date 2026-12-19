@@ -1,0 +1,14 @@
+group,level,n,n_mets,accuracy,miss_rate,false_alarm_rate
+age_group,20-39,223,36,0.8879,0.5,0.0374
+age_group,40-59,280,118,0.7714,0.3136,0.1667
+age_group,60+,238,177,0.7899,0.096,0.541
+sex,female,366,168,0.7951,0.244,0.1717
+sex,male,375,163,0.8293,0.1902,0.1557
+race,mexican_american,94,34,0.8617,0.2059,0.1
+race,nh_asian,91,30,0.8352,0.3333,0.082
+race,nh_black,166,84,0.7952,0.1548,0.2561
+race,nh_white,298,150,0.8121,0.22,0.1554
+race,other_hispanic,70,29,0.7429,0.3103,0.2195
+race,other_multiracial,22,4,0.8636,0.0,0.1667
+on_bp_medication,no BP medication,513,144,0.8031,0.4722,0.0894
+on_bp_medication,on BP medication,228,187,0.8333,0.0214,0.8293

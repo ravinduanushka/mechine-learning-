@@ -1,0 +1,8 @@
+model_a,model_b,auc_a,auc_b,auc_diff,z,p_value
+Logistic Regression,Linear Discriminant Analysis,0.8923,0.8876,0.0047,1.1144,0.2651
+Logistic Regression,k-Nearest Neighbours,0.8923,0.8794,0.013,2.1231,0.0337
+Logistic Regression,Support Vector Machine,0.8923,0.8912,0.0011,0.599,0.5492
+Logistic Regression,Decision Tree,0.8923,0.8644,0.0279,3.3382,0.0008
+Logistic Regression,Random Forest,0.8923,0.8887,0.0036,0.7065,0.4799
+Logistic Regression,Gradient Boosting,0.8923,0.894,-0.0017,-0.3876,0.6983
+Logistic Regression,Gaussian Naive Bayes,0.8923,0.8602,0.0322,4.088,0.0

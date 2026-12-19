@@ -1,266 +1,165 @@
-# Cardio-Metabolic Risk Prediction from Wearable Accelerometer Data (NHANES 2011–2014)
+# Predicting Metabolic Syndrome — Final Model
 
-**Team CYLIX (Group 14) · EC5203 Machine Learning · University of Ruhuna**
+EC5203 group project (Team CYLIX, Group 14, University of Ruhuna).
 
-An end-to-end, leakage-safe machine-learning pipeline. It predicts **metabolic syndrome (MetS)** from
-wrist-worn accelerometer minute data (`PAXMIN`, MIMS units) and basic demographics, for adults in
-NHANES 2011–2012 (G) and 2013–2014 (H). It uses classical ML only: no neural networks, and no
-waist, blood-pressure or laboratory values as inputs. Clinical BMI is added only in Set E, on the
-lecturer's advice, and every result is also reported without it (Set D).
+This branch keeps **one feature set** (27 features): wrist-watch activity and resting pulse, questionnaire
+answers and blood pressure, chosen on training data only. Every
+notebook, figure and table is built for that one set. Earlier feature sets (Set 0 / A / B / C / D), their
+experiments and notebooks have been removed; they are still on `main`.
 
-> **Version 2 (branch `feature/end-to-end-pipeline`).** This version rebuilds the project from raw data and
-> fixes errors in v1, the progress-evaluation version. v1 results (n = 4,603, AUC 0.761) are superseded.
-> See [What changed from v1](#what-changed-from-v1).
+## Result
 
----
+| | Value |
+|---|---|
+| Best model (chosen by training CV ROC-AUC) | **Logistic Regression** |
+| Test accuracy | **81.2%** |
+| Test ROC-AUC | **0.892** (95% CI 0.869–0.915) |
+| Precision / Recall / F1 | 0.794 / 0.782 / 0.788 |
+| Majority-class baseline accuracy | 55.3% |
 
-## Best model: Logistic Regression on Set E (Set D + clinical BMI), F1-optimal threshold
+All eight models, on the same 741 test participants:
 
-**Set E** = Set D + clinical BMI (`BMXBMI` only, `src/features/clinical_bmi.py`), added on the lecturer's
-advice. Waist, blood pressure, glucose, lipids and medications still define the label and are never inputs.
-Same protocol as Set D (E16, `src/pipeline/set_e_evaluation.py`): GridSearchCV tuning, F1 threshold from
-out-of-fold training predictions (τ = 0.386), repeated 5-fold CV × 10.
-
-| Metric | Repeated 5-fold CV × 10 (mean ± SD) | Test set, n = 741 [95 % CI] | Set D test (no BMI) |
-|---|---|---|---|
-| ROC-AUC | **0.839 ± 0.016** | 0.865 [0.839, 0.890] | 0.814 |
-| PR-AUC | 0.786 ± 0.021 | 0.810 | 0.766 |
-| Accuracy | 0.744 ± 0.018 | 0.776 [0.748, 0.807] | 0.723 |
-| Precision | 0.667 ± 0.021 | 0.694 [0.651, 0.740] | 0.646 |
-| Recall | 0.857 ± 0.034 | 0.891 [0.855, 0.923] | 0.843 |
-| F1 | 0.749 ± 0.016 | 0.780 [0.748, 0.814] | 0.731 |
-| Balanced accuracy | 0.755 ± 0.017 | 0.787 | 0.735 |
-| Brier (lower is better) | 0.164 ± 0.008 | 0.149 | 0.177 |
-
-* All 8 models on Set E (test ROC-AUC): RF 0.879, GB 0.876, LR 0.865, LDA 0.864, SVM 0.863, DT 0.856,
-  k-NN 0.829, GNB 0.785. In repeated CV, LR and LDA lead (0.839). Figure `reports/figures/f23_roc_set_e.png`.
-* **How much does BMI do?** Repeated-CV ROC-AUC of LR: Set D (no BMI) 0.776 · demographics + clinical BMI only
-  0.835 · Set E (everything) 0.839. Once BMI is known, the wearable and lifestyle data add only about 0.005,
-  because BMI is measured at the same body exam as waist and carries most of that information
-  (`reports/tables/e16_bmi_comparison.csv`). Set D therefore stays the answer to the research question
-  "does wearable data predict MetS without a clinic visit?".
-
-## Model without BMI: Logistic Regression on Set D, F1-optimal threshold
-
-**Set D** = Set B + family history, alcohol and diet (11 questionnaire answers, none of them part of
-the MetS definition). The threshold (τ = 0.404) maximises F1 on out-of-fold **training** predictions.
-We chose this setting because it keeps recall high (0.84) while accuracy, precision, F1 and PR-AUC all rise
-above the Set B result. A balanced Youden-J threshold raises accuracy further but drops recall to about 0.70.
-
-| Metric | Repeated 5-fold CV, 10 repeats (mean ± SD, training set) | Test set, n = 741 [95 % CI] | Set B test (before) |
-|---|---|---|---|
-| ROC-AUC | **0.776 ± 0.018** | 0.814 [0.785, 0.844] | 0.814 |
-| PR-AUC | 0.706 ± 0.026 | 0.766 [0.721, 0.813] | 0.752 |
-| Accuracy | 0.680 ± 0.019 | 0.723 [0.692, 0.757] | 0.703 |
-| Precision | 0.603 ± 0.021 | 0.646 [0.602, 0.690] | 0.621 |
-| Recall | 0.837 ± 0.044 | 0.843 [0.804, 0.880] | 0.858 |
-| F1 | 0.700 ± 0.016 | 0.731 [0.699, 0.766] | 0.721 |
-| Balanced accuracy | 0.695 ± 0.017 | 0.735 [0.706, 0.766] | 0.718 |
-| Brier (lower is better) | 0.193 ± 0.008 | 0.177 [0.163, 0.188] | 0.178 |
-
-* **The repeated-CV value is the main estimate.** The seed-42 test split is favourable (test AUC is 0.04–0.05
-  above repeated CV for every model), so the test column is a held-out confirmation.
-* In repeated CV the threshold is re-chosen inside every training fold (inner 3-fold CV), so no
-  validation fold is used to pick anything.
-* LR, LDA and SVM tie on Set D (repeated-CV AUC 0.776 each). LR is kept because it is the simplest
-  and its coefficients read as odds ratios.
-* All 8 models, both feature sets and both threshold rules: `reports/tables/e14_final_summary.csv`,
-  figure `reports/figures/f18_final_metrics.png`.
-* Set D figures: ROC curves with the repeated-CV mean ROC (`f19_roc_set_d.png`), confusion matrices at 0.5
-  and at the F1 threshold (`f20`), validation curves (`f21`) and error analysis (`f22`). Set D train − CV gap:
-  LR 0.015, LDA 0.017, SVM 0.024; RF 0.163 and k-NN 0.257 overfit (`reports/tables/e15_overfitting_set_d.csv`).
-  The final model misses 52 of 331 at-risk test people (28 of 36 aged 20–39, none of 177 aged 60+).
-
-## Headline results (held-out test set, n = 741, Feature Set B)
-
-| Model | ROC-AUC [95 % CI] | PR-AUC | Brier | Recall* | Precision* | F1* |
+| Model | CV ROC-AUC | Test ROC-AUC | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|
-| **Logistic Regression** | **0.814 [0.783, 0.842]** | 0.752 | 0.178 | 0.858 | 0.621 | 0.721 |
-| Random Forest | 0.811 [0.782, 0.841] | 0.769 | 0.180 | 0.801 | 0.645 | 0.714 |
-| Linear Discriminant Analysis | 0.811 [0.780, 0.840] | 0.756 | 0.177 | 0.855 | 0.622 | 0.720 |
-| Support Vector Machine | 0.809 [0.779, 0.839] | 0.747 | 0.178 | 0.828 | 0.631 | 0.716 |
-| Gradient Boosting | 0.809 [0.779, 0.840] | 0.768 | 0.180 | 0.891 | 0.600 | 0.717 |
-| k-Nearest Neighbours | 0.784 [0.750, 0.816] | 0.724 | 0.192 | 0.870 | 0.576 | 0.693 |
-| Decision Tree | 0.760 [0.728, 0.793] | 0.670 | 0.198 | 0.834 | 0.613 | 0.707 |
-| Gaussian Naive Bayes | 0.753 [0.717, 0.789] | 0.695 | 0.263 | 0.855 | 0.591 | 0.699 |
-| Majority class (baseline) | 0.500 | 0.447 | 0.247 | – | – | – |
+| Logistic Regression | 0.883 | 0.892 | 0.812 | 0.794 | 0.782 | 0.788 |
+| Linear Discriminant Analysis | 0.883 | 0.888 | 0.803 | 0.807 | 0.734 | 0.769 |
+| Support Vector Machine | 0.882 | 0.891 | 0.800 | 0.780 | 0.770 | 0.775 |
+| Random Forest | 0.879 | 0.889 | 0.798 | 0.791 | 0.743 | 0.766 |
+| Gradient Boosting | 0.878 | 0.894 | 0.804 | 0.777 | 0.789 | 0.783 |
+| k-Nearest Neighbours | 0.871 | 0.879 | 0.798 | 0.758 | 0.804 | 0.780 |
+| Decision Tree | 0.858 | 0.864 | 0.795 | 0.769 | 0.773 | 0.771 |
+| Gaussian Naive Bayes | 0.853 | 0.860 | 0.768 | 0.756 | 0.710 | 0.732 |
 
-\* At each model's F1-optimal threshold, chosen on out-of-fold **training** predictions. CIs come from
-1,000 bootstrap resamples.
+Each threshold is chosen for accuracy on out-of-fold **training** predictions; the test set is used once.
+DeLong tests: Logistic Regression's test ROC-AUC does not differ significantly from LDA, SVM, RF or GB
+(p > 0.2); it is better than k-NN (p = 0.03), the decision tree and naive Bayes (p < 0.001).
+Full tables are in `reports/tables/`.
 
-**Key findings**
-* **Wearable data add value beyond demographics.** For LR, test ROC-AUC goes Set 0 → A from 0.777 to 0.802
-  (+0.025, DeLong p < 0.001) and Set 0 → B to 0.814 (+0.036, p < 0.001). Set 0 → A is significant for
-  7 of 8 models.
-* **Simple linear models are as good as ensembles.** LR, LDA, SVM, RF and GB do not differ significantly
-  (DeLong p > 0.06). k-NN, DT and GNB are significantly worse.
-* **What matters:** age, peak intensity (peak 1-min / 30-min MIMS), time in the low-intensity band, and
-  sedentary patterns (bout length, breaks per hour). Timing features and activity phenotypes add nothing (E6).
-* **Generalises across survey cycles:** training on one cycle and testing on the other gives
-  AUC 0.76–0.79 for LR / LDA / SVM (E5).
-* Test AUCs are about 0.05 above 5-fold CV AUCs (~0.765) for every model, a sign of a favourable split. CV,
-  test and cross-cycle results are therefore reported together.
+## Data
 
-## Cohort
+- **Source:** NHANES 2011–2012 and 2013–2014.
+- **Cohort:** adults aged 20 or over, not pregnant, in the fasting subsample, with all five label components
+  measured and at least 3 valid days of wrist-accelerometer wear (≥ 600 waking-wear minutes a day).
+  That gives **3,701 people**: 2,960 for training and 741 for testing (stratified 80/20 split, seed 42).
+- **Label:** harmonised metabolic syndrome, meaning 3 or more of these 5 criteria:
+  - waist ≥ 102 cm (men) or ≥ 88 cm (women);
+  - triglycerides ≥ 150 mg/dL, or on treatment;
+  - HDL < 40 mg/dL (men) or < 50 mg/dL (women), or on treatment;
+  - blood pressure ≥ 130/85, or on medication;
+  - fasting glucose ≥ 100 mg/dL, or on diabetes medication.
+- **Prevalence:** 44.7%.
 
-| Step | n | MetS prevalence |
+## Features (27)
+
+| Group | Features | Source |
 |---|---|---|
-| All participants with accelerometry | 14,693 | – |
-| Adults ≥ 20 y | 9,504 | |
-| Not pregnant | 9,399 | |
-| In fasting subsample (`WTSAF2YR > 0`) | 4,163 | |
-| All 5 label components known | 3,963 | 44.4 % |
-| ≥ 3 valid days (≥ 600 wake-wear min, days 2–8) | **3,701** | **44.7 %** |
+| Demographics | age, female, race, education, income_poverty_ratio | DEMO |
+| Smoking | smoking_status | SMQ |
+| Wrist accelerometer | total_mims, wake_wear_min, sleep_wear_min | PAXMIN |
+| Resting pulse | resting_pulse | BPX |
+| Family history | family_diabetes, family_early_heart | MCQ |
+| Diet (24-h recall) | diet_kcal, fiber, sodium (per 1000 kcal), sugar %, protein %, saturated fat % | DR1TOT |
+| Self-reported health and weight | self_rated_health, thinks_overweight, self_reported_bmi | HSQ, WHQ |
+| Blood pressure | systolic_bp, diastolic_bp, pulse_pressure, mean_arterial_pressure, on_bp_medication, bp_high_or_treated | BPX, BPQ |
 
-Split: 2,960 train / 741 test, stratified, seed 42. The exact table is in `reports/tables/cohort_attrition.csv`.
+**How the features were chosen:**
 
-## Feature sets (nested: Set 0 ⊂ A ⊂ B)
+1. Start from about 270 candidate columns.
+2. Remove a group of features at a time while 5-fold × 2 cross-validated ROC-AUC (logistic regression) on the
+   **training set** did not fall.
+3. Add a candidate group only when it raised that CV ROC-AUC by more than 0.001.
 
-| Set | Contents | Model inputs |
+The test set took no part in this.
+
+**What drives the model** (test ROC-AUC lost when a group is shuffled, Logistic Regression):
+
+| Group | Share |
+|---|---|
+| Blood pressure | 42% |
+| Self-reported health and weight (self-rated health, thinks overweight, BMI) | 36% |
+| Demographics | 17% |
+| Wrist accelerometer | 2.4% |
+| Resting pulse | 1.8% |
+| Smoking, family history, diet | under 1% each |
+
+### From Set 0 to the final feature set
+
+Test ROC-AUC for every feature set we tried (`reports/tables/feature_set_history.csv`, figure `f28`).
+Earlier rows are results of the earlier project versions; the final row is this run.
+
+| Feature set | LR | GB |
 |---|---|---|
-| Set 0 | age, sex, race/ethnicity, education, income-to-poverty ratio, smoking (incl. unknown), cycle, number of valid days | 16 |
-| Set A | + total MIMS/day, wake-wear minutes, sleep-wear minutes | 19 |
-| Set B | + intensity distribution (mean, p50, p90, peak 1/30-min, intensity gradient), sedentary behaviour (fraction, bouts, bout length, breaks/h), rhythm (IS, IV, RA, peak hour, day-to-day CV, weekend–weekday), **intensity tertiles** and **PCA + k-means phenotypes** fitted inside CV | 44 |
+| Set 0: demographics and smoking | 0.777 | 0.781 |
+| Set A: + basic watch activity | 0.802 | 0.803 |
+| Set B: + engineered watch features, tertiles, PCA + k-means | 0.814 | 0.809 |
+| Set C: Set B + 13 more watch features | 0.816 | 0.814 |
+| Set D: Set B + family history, alcohol, diet | 0.814 | 0.812 |
+| Set D + clinical BMI (lecturer's advice) | 0.865 | 0.877 |
+| Set D + questionnaire and self-reported BMI (no BP) | 0.862 | 0.865 |
+| **Final 27 features** | **0.892** | **0.894** |
+| Not used: + waist, cholesterol and diabetes medication (31) | 0.939 | 0.944 |
 
-All activity features are computed **per valid day** from the minute data and then averaged
-(`src/features/minute_features.py`).
+The 31-feature version reached 86% accuracy, but waist and those medicines are label criteria, so it was not used.
 
-## Experiments (proposal Table 5)
+### Important limitation
 
-| ID | Question | Result |
+Blood pressure (the readings, BP medication and the high-or-treated flag) is one of the five label criteria:
+people on BP medication count as meeting it. Part of the gain over the questionnaire-only model (about 79%
+accuracy, ROC-AUC 0.86) therefore comes from the label itself. Waist, triglycerides, HDL, glucose and their
+medicines are not used. Of the wrist-watch features, only total activity, wear time and resting pulse added to
+training CV ROC-AUC; the engineered activity features, tertiles and PCA / k-means phenotypes repeat the same signal.
+
+## Notebooks
+
+Run them in order. Each one saves its tables to `reports/tables/` and its figures to `reports/figures/`.
+
+| Notebook | Contents | Techniques |
 |---|---|---|
-| E1 | 8 classifiers × 3 feature sets | LR / LDA / SVM best (CV AUC ≈ 0.765) |
-| E2 | Feature selection: filter, wrapper (RFE), embedded (L1) | RFE-LR with 15 features ≈ all 44 (+0.004); age and peak 1-min MIMS chosen by every method in every fold |
-| E3 | Imbalance: none vs class weights vs SMOTE | AUC unchanged; weights / SMOTE raise recall by 0.06–0.15 at τ = 0.5 |
-| E4 | Survey-weighted training (`WTSAF2YR`) | no gain (ΔAUC −0.02 to +0.002); weighted evaluation about −0.025 |
-| E5 | Cross-cycle transfer | AUC 0.71–0.79 (LR / LDA / SVM 0.76–0.79) |
-| E6 | Feature-group ablation (replaces step algorithms: NHANES 2011–14 has no step counts) | sedentary group most useful (−0.006 when removed), then intensity distribution |
+| `01_data_cohort_quality` | builds the dataset; cohort attrition; data quality | cohort selection, missing values, duplicates, IQR outliers |
+| `02_eda` | training-set exploration | class balance, prevalence by age/sex, label criteria, Mann-Whitney U, chi-squared, Spearman correlations, 24-h activity profile |
+| `03_feature_engineering_selection` | how features are built and checked | feature engineering, PCA, k-means (silhouette), correlation filter, mutual information, L1 (lasso), RFECV |
+| `04_model_training` | tuning the 8 models | GridSearchCV (stratified 5-fold), leakage-safe pipelines, out-of-fold threshold, repeated CV (5 × 10), validation curves, learning curves |
+| `05_experiments` | checks of the design choices | group ablation, extra accelerometer features (tertiles, PCA + k-means inside CV), class imbalance (class weights, SMOTE), outlier capping, survey weights, cross-cycle validation |
+| `06_evaluation` | held-out test set | bootstrap 95% CIs, ROC/PR curves, confusion matrix, calibration, DeLong tests, threshold choice, permutation and group importance, LR odds ratios, error analysis |
 
-## Improvements after lecturer feedback
+### Main experiment results
 
-| ID | Check | Result |
-|---|---|---|
-| – | Missing values, duplicates, IQR outliers | 4 features with missing values (max 6.9 %); 0 duplicates; capping outliers changes CV AUC by ≤ 0.002 |
-| E7 | Train vs CV score | LR / LDA / SVM / GNB gap < 0.02; DT, GB mild (0.04–0.05); RF (0.19) and k-NN (0.27) overfit |
-| E8 | Validation curves (LR C, SVM C, tree depth) | LR flat above C = 0.1; tree best at depth 4 |
-| E9 | 13 new features (Set C) | helps GNB (+0.022) and k-NN (+0.015); no clear gain for LR / LDA / SVM (≤ +0.002), so LR on Set B is kept |
-| E10 | The 47 missed at-risk people | younger (median 38 vs 63 y) and more active; 25 of 36 at-risk adults aged 20–39 are missed, 1 of 177 aged 60+ |
-| E11 | Family history, alcohol, diet (Set D = Set B + 11 questionnaire features) | CV AUC +0.007 to +0.016 for 7 of 8 models (LR 0.767 → 0.776); family history gives most of it |
-| E12 | Set D tuned and scored on the test set; F1-optimal vs Youden-J threshold | LR Set D (F1): accuracy 0.723, precision 0.646, recall 0.843, F1 0.731; Youden J: accuracy 0.734, recall 0.698 |
-| E13 | Repeated 5-fold CV × 10, every metric, thresholds re-chosen in each fold | LR ROC-AUC 0.767 ± 0.020 (Set B), 0.776 ± 0.018 (Set D) |
-| E14 | Final summary (repeated CV next to test) | **Final model: LR, Set D, F1-optimal threshold** (table above) |
-| E16 | Set E = Set D + clinical BMI (lecturer's advice) | LR repeated-CV ROC-AUC 0.839 ± 0.016, test 0.865; demographics + BMI alone 0.835, so wearables add ≈ 0.005 once BMI is in |
-| E15 | Set D views: ROC, threshold effect, overfitting, validation curves, error analysis | LR: 0.5 → τ 0.40 cuts missed at-risk people 90 → 52 (recall 73% → 84%) for +43 false alarms; train − CV gap 0.015 |
+| Experiment | Result |
+|---|---|
+| Repeated CV (5 × 10) | LR 0.881, LDA 0.881, SVM 0.880, RF 0.877, GB 0.876, kNN 0.871, DT 0.853, GNB 0.852 |
+| Group ablation (LR) | Removing self-reported health and weight costs 0.040 CV AUC, blood pressure 0.038, demographics 0.011, resting pulse 0.002, watch activity 0.001 |
+| Extra accelerometer features | Tertiles, PCA + k-means and 18 engineered activity features change CV AUC by < 0.002 |
+| Class imbalance | Class weights / SMOTE raise recall by about 0.03; ROC-AUC unchanged |
+| Outlier capping | No change (LR 0.883 → 0.883, GB 0.878 → 0.879) |
+| Survey weights | Weighted training changes test ROC-AUC by < 0.005 (GNB −0.03); survey-weighted evaluation is about 0.015 lower |
+| Cross-cycle | Train on one cycle, test on the other: ROC-AUC 0.85–0.88, close to the main result |
 
-```powershell
-python -m src.features.lifestyle_features       # downloads MCQ, ALQ, DR1TOT -> data/processed/lifestyle_features.parquet
-python -m src.features.extra_features            # new features -> data/processed/extra_features.parquet
-python -m src.pipeline.improvements              # all checks (or --only quality/overfit/curves/features/lifestyle/errors)
-python scripts/predict_one.py --seqn 62205       # live demo
-python -m src.pipeline.final_evaluation          # E12-E14: Set D test metrics, two thresholds, repeated CV (~16 min)
-python -m src.features.clinical_bmi               # clinical BMI -> data/processed/clinical_bmi.parquet
-python -m src.pipeline.set_e_evaluation          # E16: Set E (Set D + clinical BMI), ~15 min
-python -m src.pipeline.set_d_figures             # E15: Set D ROC, confusion, overfitting, validation curves, errors (~7 min)
+## Project layout
+
+```
+data/raw/nhanes/         NHANES XPT files (downloaded from the CDC if missing)
+data/processed/          minute streams (input), final_dataset.parquet, predictions
+src/config.py            paths, constants and the 27 features
+src/data/                cohort selection and the metabolic-syndrome label
+src/features/            accelerometer, questionnaire and examination features; transformers; selectors
+src/models/              the eight classifiers + grids, leakage-safe pipeline
+src/evaluation/          metrics, bootstrap CIs, DeLong test, evaluation figures
+src/analysis/            data quality, EDA, feature analysis, experiments (used by the notebooks)
+src/pipeline/            data_stage -> train_stage -> evaluate_stage; make_notebooks runs notebooks 01-06
+notebooks/               01-06 (see above)
+reports/tables, reports/figures   outputs (f01-f28)
+tests/                   checks on the dataset, split and pipeline
 ```
 
-Discussion: `notebooks/07_improvements.ipynb`.
-
-## How to reproduce
+## Run
 
 ```powershell
 python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python -m pytest tests -q                 # unit tests
-python -m src.pipeline.run_all            # data -> train -> experiments -> evaluate (~35 min, 16 cores)
-python -m src.pipeline.make_notebooks     # regenerate notebooks
+venv\Scripts\pip install -r requirements.txt
+venv\Scripts\python -m src.pipeline.make_notebooks
+venv\Scripts\python -m pytest -q tests
 ```
 
-`run_all --from train` (or `--only evaluate`) restarts from a later stage. The clinical and `PAXDAY` XPT files
-are downloaded from the CDC on first run. The filtered minute streams (`data/processed/minute_streams_cycle_*.parquet`)
-are in the repository.
-
-**Notebooks** (all discussion in Markdown, executed):
-`notebooks/01_cohort_labels_wear` → `02_eda` → `03_feature_engineering` → `04_model_training` →
-`05_experiments` → `06_evaluation_discussion`. `notebooks/CYLIX_end_to_end_colab.ipynb` combines all
-six in one notebook that runs on Google Colab.
-
-**Report:** `reports/discussion_report.tex` (Overleaf-ready) with the literature comparison table
-`reports/tables/literature_comparison.tex`.
-
-## Repository structure
-
-```
-src/data/        cohort.py (cohort + attrition), labels.py (MetS label), load_data.py (CDC downloads)
-src/features/    minute_features.py (per-day features from PAXMIN), transformers.py (tertiles, PCA+k-means),
-                 feature_sets.py (Set 0/A/B)
-src/models/      classifiers.py (8 models + grids), pipeline.py (leakage-safe pipeline, tuning, thresholds)
-src/evaluation/  metrics.py (metrics, DeLong), bootstrap.py, plots.py, explainability.py
-src/pipeline/    data_stage, train_stage, experiments (E2-E6), evaluate_stage, run_all, make_notebooks
-data/processed/  analysis_dataset.parquet (one row per participant), predictions, pipeline_config.json
-reports/         tables/*.csv, figures/f00-f10*.png, discussion_report.tex
-docs/            ONBOARDING_data_and_features.md
-notebooks/archive_v1/   progress-evaluation notebooks (superseded)
-```
-
-## What changed from v1
-
-| # | v1 problem | v2 fix |
-|---|---|---|
-| 1 | Wear time read from `PAXAISMD` (80 Hz samples in idle-sleep mode), partial days 1 and 9 allowed | Wake-wear minutes from `PAXPREDM` + `PAXFLGSM` on days 2–8; matches CDC `PAXWWMD` for 100 % of participants |
-| 2 | Missing label components counted as "normal" | Unknown components → participant excluded (proposal §4.2) |
-| 3 | No fasting-subsample or pregnancy exclusion | `WTSAF2YR > 0`, `RIDEXPRG != 1` |
-| 4 | Features from an averaged "typical day", sleep minutes included | Per-valid-day features on wake minutes, then averaged |
-| 5 | Fixed MIMS cut-points for intensity; k-means k fixed at 4 | Training-fold tertiles; k chosen by silhouette on training data (k = 2) |
-| 6 | Male waist `> 102`; diastolic 0 treated as a value; missing smoking → "never" | `≥ 102`; 0 → missing; "unknown" level |
-| 7 | 3 classifiers (LR, RF, GB) | 8 classifiers + baseline, as in the proposal |
-| 8 | No education / income | Added to Set 0 |
-
-## Future directions: MLOps cycle
-
-![MLOps cycle](reports/figures/f11_mlops_cycle.png)
-
-### Production choice
-**Logistic regression on Set B.** It is the simplest model in the statistical tie with LDA, SVM, RF and GB, the best calibrated (Brier 0.178) and interpretable. LR on Set A and on Set 0 are kept as fallbacks for devices without minute-level data.
-
-### Decision support
-The output is a risk tier, not a yes/no answer:
-- Test-set lowest fifth: observed MetS rate 8 %.
-- Test-set highest fifth: observed MetS rate 83 %.
-
-The threshold comes from cost trade-offs. Per 1,000 people screened:
-- Threshold 0.30 catches 93 % of cases with 317 false alarms.
-- Threshold 0.50 catches 76 % with 150 false alarms.
-
-### The loop
-Ingest → validate (schema, MIMS range, ≥ 3 valid days) → same versioned feature pipeline → score → refer the high tier for a blood test → results return as labels → monitor → retrain behind a CI quality gate.
-
-**Monitoring covers:**
-- Feature drift (PSI)
-- Share of users flagged
-- Rolling AUC and calibration
-- Subgroup recall
-
-**Quality gate:** AUC ≥ 0.78, Brier ≤ 0.19, no subgroup recall drop. The new model runs in shadow first, then is promoted, with rollback through the registry.
-
-**Tooling:** MLflow, DVC, FastAPI + Docker, GitHub Actions, Evidently.
-
-### How new data improves the model
-1. Recalibration to local prevalence (cheap; done first).
-2. Threshold re-optimisation.
-3. Periodic time-weighted refits. E5 shows modest drift: AUC 0.77–0.79 across cycles.
-4. Higher-capacity challengers (GB/RF) as the number of labels grows.
-5. Active learning: blood tests for uncertain cases (risk 0.4–0.6).
-6. A random sample of unflagged users is also tested, so the feedback loop does not bias the labels.
-7. Sleep, heart rate and longitudinal outcomes, to predict *future* MetS.
-
-**Prerequisites:**
-- Re-derive MIMS from raw consumer-device data.
-- A local validation study.
-- Consent and data-protection compliance (Sri Lanka PDPA 2022).
-
-**Simulation with existing data:** train on cycle G, then replay cycle H as incoming batches.
-
-## Team
-
-Data engineering (v1): Anushka K.R. · Evaluation (v1): Kasuntha S.M.M. · Group 14, Team CYLIX.
+`make_notebooks` builds the data, trains, runs every experiment and evaluates. It takes about 30 minutes;
+the first run also reads the 200 MB minute streams. `python -m src.pipeline.run_all` runs only data →
+training → evaluation (a few minutes).

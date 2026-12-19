@@ -1,0 +1,9 @@
+step,description,lr_cv_auc,lr_test_auc,gb_cv_auc,gb_test_auc,source
+Set 0,Demographics and smoking,0.7423,0.7772,0.7376,0.7808,E1 (all sets tuned the same way)
+Set A,"+ basic watch activity (total MIMS, wear time)",0.7597,0.8019,0.7528,0.8034,E1 (all sets tuned the same way)
+Set B,"+ engineered watch features, intensity tertiles, PCA + k-means",0.7653,0.8136,0.7534,0.8092,E1 (all sets tuned the same way)
+Set C,Set B + 13 more watch features,0.7668,0.8164,0.7548,0.8143,E1 (all sets tuned the same way)
+Set D,"Set B + family history, alcohol, diet",0.7747,0.8137,0.7628,0.8121,E1 (all sets tuned the same way)
+Set D + clinical BMI,"Set D + measured BMI (lecturer's advice, E16)",0.8401,0.8654,0.8363,0.8765,"main, E16"
+Set D + questionnaire,"Set D + resting pulse, sleep, self-rated health, weight history, self-reported BMI (no BP)",0.842,0.862,0.836,0.865,"feature-group test, training CV"
+Not used: 31 features,"Final 27 + measured waist, cholesterol and diabetes medication (label criteria)",0.933,0.939,0.935,0.944,feature/final-model branch
