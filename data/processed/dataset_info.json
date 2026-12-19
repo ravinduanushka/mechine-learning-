@@ -1,0 +1,8 @@
+{
+  "n": 3701,
+  "n_train": 2960,
+  "n_test": 741,
+  "prevalence_train": 0.4466,
+  "prevalence_test": 0.4467,
+  "n_features": 31
+}

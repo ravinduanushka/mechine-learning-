@@ -1,0 +1,9 @@
+{
+  "best_model": "Gradient Boosting",
+  "threshold": 0.62,
+  "Accuracy": 0.8556,
+  "Precision": 0.8836,
+  "Recall": 0.7795,
+  "F1": 0.8283,
+  "Test ROC-AUC": 0.944
+}
