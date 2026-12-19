@@ -3,7 +3,8 @@
     python -m src.pipeline.make_model_notebooks
     jupyter nbconvert --to notebook --execute --inplace notebooks/04_models/*.ipynb
 
-Each notebook covers one model on Set B: what it is, its grid, the tuned
+Each notebook covers one model on the final feature set, Set D (change FEATURE_SET to
+rerun on Set 0, A or B): what it is, its grid, the tuned
 settings, an overfitting check (training vs CV vs test ROC-AUC), a validation
 curve, test metrics at three thresholds, ROC / PR / confusion-matrix plots and
 a short error analysis. The notebooks only read saved outputs and refit the
@@ -58,7 +59,8 @@ from sklearn.metrics import (ConfusionMatrixDisplay, PrecisionRecallDisplay, Roc
                              confusion_matrix, roc_auc_score, roc_curve)
 from sklearn.model_selection import cross_validate, validation_curve
 from src.evaluation.metrics import classification_metrics
-from src.models.pipeline import build_pipeline, cv_splitter, load_dataset, load_split, tune, with_probabilities
+from src.models.pipeline import (best_f1_threshold, build_pipeline, cv_splitter, load_dataset, load_split,
+                                 oof_proba, tune, with_probabilities)
 
 mod = importlib.import_module(f"src.models.{MODEL_FOLDER}")
 NAME = mod.NAME
@@ -77,19 +79,21 @@ print(f"{FEATURE_SET}: {X.shape[1]} raw columns | train {len(X)} people (at risk
 '''
 
 TUNE = r'''
-e1 = pd.read_csv(TABLES / "e1_cv_results.csv")
-row = e1[(e1.model == NAME) & (e1.feature_set == FEATURE_SET)].iloc[0]
+# Sets 0 / A / B were tuned in the training stage (E1), Set D in the final evaluation (E12)
+cvtab = pd.concat([pd.read_csv(TABLES / f) for f in ["e1_cv_results.csv", "e12_set_d_cv_results.csv"]
+                   if (TABLES / f).exists()], ignore_index=True)
+row = cvtab[(cvtab.model == NAME) & (cvtab.feature_set == FEATURE_SET)].iloc[0]
 if RUN_TUNING:          # full GridSearchCV again (can take minutes for SVM / RF / GB)
     search = tune(FEATURE_SET, NAME, X, y)
     best_params = search.best_params_
     print(f"CV ROC-AUC {search.best_score_:.3f}")
-else:                   # use the settings the training stage chose (reports/tables/e1_cv_results.csv)
+else:                   # use the settings GridSearchCV chose (reports/tables/e1_cv_results.csv, e12_set_d_cv_results.csv)
     best_params = {f"clf__{k}": v for k, v in ast.literal_eval(row.best_params).items()}
 print("Best settings:", {k.replace("clf__", ""): v for k, v in best_params.items()})
 best_pipe = build_pipeline(FEATURE_SET, mod.get_model()).set_params(**best_params)
 
-(e1[e1.model == NAME][["feature_set", "cv_roc_auc_mean", "cv_roc_auc_std", "best_params", "threshold_f1"]]
-   .rename(columns={"cv_roc_auc_mean": "CV ROC-AUC", "cv_roc_auc_std": "SD", "threshold_f1": "F1 threshold"})
+(cvtab[cvtab.model == NAME][["feature_set", "cv_roc_auc_mean", "cv_roc_auc_std", "best_params"]]
+   .rename(columns={"cv_roc_auc_mean": "CV ROC-AUC", "cv_roc_auc_std": "SD"})
    .round(3).reset_index(drop=True))
 '''
 
@@ -99,8 +103,12 @@ cvres = cross_validate(best_pipe, X, y, cv=cv_splitter(), scoring="roc_auc",
 final = with_probabilities(best_pipe).fit(X, y)
 p_refit = final.predict_proba(Xt)[:, 1]
 
-test = pd.read_parquet(PROCESSED / "test_predictions.parquet")
-test = test[(test.model == NAME) & (test.feature_set == FEATURE_SET)].set_index("SEQN").loc[Xt.index]
+pred_file = "test_predictions_set_d.parquet" if FEATURE_SET == "Set D" else "test_predictions.parquet"
+test = pd.read_parquet(PROCESSED / pred_file)
+test = test[test.model == NAME]
+if "feature_set" in test:
+    test = test[test.feature_set == FEATURE_SET]
+test = test.set_index("SEQN").loc[Xt.index]
 p_test = test.y_proba.values             # the official test predictions used in every report table
 print(f"Refit reproduces the saved test predictions: max difference {np.abs(p_refit - p_test).max():.2e}")
 
@@ -140,8 +148,12 @@ pd.DataFrame({vc["param"].replace("clf__", ""): vc["values"], "train AUC": train
 THRESH = r'''
 oof = pd.read_parquet(PROCESSED / "oof_predictions.parquet")
 oof = oof[(oof.model == NAME) & (oof.feature_set == FEATURE_SET)]
-fpr, tpr, th = roc_curve(oof.y_true, oof.y_proba)        # out-of-fold training data only
-thresholds = {"F1-optimal (main analysis)": float(row.threshold_f1),
+if len(oof):            # saved by the training stage (Sets 0 / A / B)
+    y_oof, p_oof = oof.y_true.values, oof.y_proba.values
+else:                   # Set D: recompute them, same 5 folds, training data only
+    y_oof, p_oof = y.values, oof_proba(best_pipe, X, y)
+fpr, tpr, th = roc_curve(y_oof, p_oof)                    # out-of-fold training data only
+thresholds = {"F1-optimal (main analysis)": best_f1_threshold(y_oof, p_oof),
               "Youden J (balanced)": float(th[np.argmax(tpr - fpr)]),
               "Fixed 0.5": 0.5}
 metrics = pd.DataFrame({name: {"threshold": tau, **classification_metrics(yt, p_test, tau)}
@@ -191,8 +203,8 @@ display(Markdown(f"""
 train-CV gap **{gap:.3f}** ({verdict}).
 At the balanced (Youden J) threshold: accuracy **{yj.accuracy:.3f}**, precision **{yj.precision:.3f}**,
 recall **{yj.recall:.3f}**, F1 **{yj.f1:.3f}**, balanced accuracy **{yj.balanced_accuracy:.3f}**.
-The test split is favourable (for LR, 20 random splits average 0.775 against 0.814 here),
-so the CV value is the better guide to performance on new people.
+The seed-42 test split is favourable: repeated 5-fold CV of the final LR gives 0.776 ± 0.018 on Set D
+(0.767 on Set B) against 0.814 on this test set, so the CV value is the better guide to new people.
 """))
 '''
 
@@ -220,7 +232,7 @@ models stays in `notebooks/04_model_training.ipynb`.
 """),
         md(readme.replace("# ", "## ", 1)),
         code(SETUP),
-        code(f'MODEL_FOLDER = "{folder}"\nFEATURE_SET = "Set B"   # "Set 0", "Set A" or "Set B"\n'
+        code(f'MODEL_FOLDER = "{folder}"\nFEATURE_SET = "Set D"   # final set; or "Set 0", "Set A", "Set B"\n'
              "RUN_TUNING = False      # True = run GridSearchCV again instead of reading the saved best settings"),
         md("## 1. Model and hyperparameter grid"),
         code(LOAD),
@@ -229,7 +241,7 @@ models stays in `notebooks/04_model_training.ipynb`.
         md("""
 ## 3. Tuning result
 GridSearchCV picked the settings with the highest mean 5-fold CV ROC-AUC on the training set.
-The table shows the result on all three feature sets.
+The table shows the result on every feature set it was tuned on (Set D is the final one).
 """),
         code(TUNE),
         md("""
