@@ -13,6 +13,33 @@ waist, BMI, blood-pressure or laboratory values as inputs.
 
 ---
 
+## Final model: Logistic Regression on Set D, F1-optimal threshold
+
+**Set D** = Set B + family history, alcohol and diet (11 questionnaire answers, none of them part of
+the MetS definition). The threshold (τ = 0.404) maximises F1 on out-of-fold **training** predictions.
+We chose this setting because it keeps recall high (0.84) while accuracy, precision, F1 and PR-AUC all rise
+above the Set B result. A balanced Youden-J threshold raises accuracy further but drops recall to about 0.70.
+
+| Metric | Repeated 5-fold CV, 10 repeats (mean ± SD, training set) | Test set, n = 741 [95 % CI] | Set B test (before) |
+|---|---|---|---|
+| ROC-AUC | **0.776 ± 0.018** | 0.814 [0.785, 0.844] | 0.814 |
+| PR-AUC | 0.706 ± 0.026 | 0.766 [0.721, 0.813] | 0.752 |
+| Accuracy | 0.680 ± 0.019 | 0.723 [0.692, 0.757] | 0.703 |
+| Precision | 0.603 ± 0.021 | 0.646 [0.602, 0.690] | 0.621 |
+| Recall | 0.837 ± 0.044 | 0.843 [0.804, 0.880] | 0.858 |
+| F1 | 0.700 ± 0.016 | 0.731 [0.699, 0.766] | 0.721 |
+| Balanced accuracy | 0.695 ± 0.017 | 0.735 [0.706, 0.766] | 0.718 |
+| Brier (lower is better) | 0.193 ± 0.008 | 0.177 [0.163, 0.188] | 0.178 |
+
+* **The repeated-CV value is the main estimate.** The seed-42 test split is favourable (test AUC is 0.04–0.05
+  above repeated CV for every model), so the test column is a held-out confirmation.
+* In repeated CV the threshold is re-chosen inside every training fold (inner 3-fold CV), so no
+  validation fold is used to pick anything.
+* LR, LDA and SVM tie on Set D (repeated-CV AUC 0.776 each). LR is kept because it is the simplest
+  and its coefficients read as odds ratios.
+* All 8 models, both feature sets and both threshold rules: `reports/tables/e14_final_summary.csv`,
+  figure `reports/figures/f18_final_metrics.png`.
+
 ## Headline results (held-out test set, n = 741, Feature Set B)
 
 | Model | ROC-AUC [95 % CI] | PR-AUC | Brier | Recall* | Precision* | F1* |
@@ -87,13 +114,17 @@ All activity features are computed **per valid day** from the minute data and th
 | E8 | Validation curves (LR C, SVM C, tree depth) | LR flat above C = 0.1; tree best at depth 4 |
 | E9 | 13 new features (Set C) | helps GNB (+0.022) and k-NN (+0.015); no clear gain for LR / LDA / SVM (≤ +0.002), so LR on Set B is kept |
 | E10 | The 47 missed at-risk people | younger (median 38 vs 63 y) and more active; 25 of 36 at-risk adults aged 20–39 are missed, 1 of 177 aged 60+ |
-| E11 | Family history, alcohol, diet (Set D = Set B + 11 questionnaire features) | `reports/tables/e11_lifestyle_features.csv` |
+| E11 | Family history, alcohol, diet (Set D = Set B + 11 questionnaire features) | CV AUC +0.007 to +0.016 for 7 of 8 models (LR 0.767 → 0.776); family history gives most of it |
+| E12 | Set D tuned and scored on the test set; F1-optimal vs Youden-J threshold | LR Set D (F1): accuracy 0.723, precision 0.646, recall 0.843, F1 0.731; Youden J: accuracy 0.734, recall 0.698 |
+| E13 | Repeated 5-fold CV × 10, every metric, thresholds re-chosen in each fold | LR ROC-AUC 0.767 ± 0.020 (Set B), 0.776 ± 0.018 (Set D) |
+| E14 | Final summary (repeated CV next to test) | **Final model: LR, Set D, F1-optimal threshold** (table above) |
 
 ```powershell
 python -m src.features.lifestyle_features       # downloads MCQ, ALQ, DR1TOT -> data/processed/lifestyle_features.parquet
 python -m src.features.extra_features            # new features -> data/processed/extra_features.parquet
 python -m src.pipeline.improvements              # all checks (or --only quality/overfit/curves/features/lifestyle/errors)
 python scripts/predict_one.py --seqn 62205       # live demo
+python -m src.pipeline.final_evaluation          # E12-E14: Set D test metrics, two thresholds, repeated CV (~16 min)
 ```
 
 Discussion: `notebooks/07_improvements.ipynb`.
