@@ -1,0 +1,8 @@
+step,description,n_features,cv_roc_auc,threshold,test_roc_auc,accuracy,precision,recall,f1
+Step 1,Demographics + smoking,6,0.7431,0.495,0.7776,0.7152,0.663,0.7372,0.6981
+Step 2,+ wrist accelerometer,9,0.7603,0.475,0.802,0.7341,0.6801,0.7644,0.7198
+Step 3,+ resting pulse,10,0.7688,0.51,0.8098,0.7517,0.7168,0.7341,0.7254
+Step 4,+ family history,12,0.7752,0.495,0.8159,0.7598,0.7205,0.7553,0.7375
+Step 5,+ diet (24-h recall),18,0.7775,0.495,0.809,0.7449,0.7029,0.7432,0.7225
+Step 6,+ self-reported health and weight,21,0.8446,0.52,0.8599,0.7908,0.7588,0.7795,0.769
+Step 7,+ blood pressure (final 27),27,0.8831,0.565,0.8923,0.8124,0.7945,0.7825,0.7884
